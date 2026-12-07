@@ -550,3 +550,179 @@ html.is-standalone .statusbar-fill { display: block; }
 .pick-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .pick-name { font-size: clamp(30px, 4.4vmin, 46px); font-weight: 900; }
 .pick-cancel { min-width: 220px; }
+
+/* ---- V1.20 Übersicht + Zurück-Knopf + App-Rahmen -------------------------- */
+#screen-hub {
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(ellipse at 20% 0%, #fff6e8 0%, transparent 50%),
+    radial-gradient(ellipse at 100% 20%, #ffe8c8 0%, transparent 46%),
+    linear-gradient(180deg, #fbf3e6 0%, #f0e0c8 100%);
+  color: var(--ink);
+  padding: calc(18px + var(--bar-h)) calc(28px + var(--safe-r)) calc(28px + var(--safe-b) + var(--ios-gap)) calc(28px + var(--safe-l));
+  gap: 22px;
+}
+.hub-head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex: 0 0 auto;
+  padding: 8px 8px 8px 4px;
+  border-radius: 28px;
+  touch-action: none;
+  user-select: none;
+}
+.hub-logo {
+  width: 86px;
+  height: 86px;
+  border-radius: 22px;
+  box-shadow: 0 8px 20px rgba(47, 33, 24, 0.18);
+  flex: 0 0 auto;
+}
+.hub-titles { min-width: 0; }
+.hub-title { margin: 0; font-size: clamp(36px, 5.4vw, 58px); font-weight: 900; line-height: 1.05; }
+.hub-hello { margin: 4px 0 0; font-size: clamp(20px, 2.6vw, 28px); font-weight: 700; opacity: 0.75; }
+.hub-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1.25fr 1fr;
+  gap: clamp(16px, 2.4vw, 28px);
+}
+.hub-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-end;
+  overflow: hidden;
+  border: 0;
+  border-radius: 36px;
+  padding: 0;
+  background: #fff;
+  box-shadow: 0 14px 34px rgba(47, 33, 24, 0.16);
+  cursor: pointer;
+  touch-action: manipulation;
+  color: var(--ink);
+  font: inherit;
+  min-height: 160px;
+}
+.hub-tile:active { transform: scale(0.98); }
+.tile-phone { grid-column: 1 / -1; }
+.tile-art {
+  flex: 1 1 auto;
+  display: block;
+  min-height: 0;
+  background: #efe4d2;
+}
+.tile-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+.tile-malen .tile-art, .tile-zuordnen .tile-art { padding: 10px 10px 0; background: #fff8ee; }
+.tile-malen .tile-art img, .tile-zuordnen .tile-art img { object-fit: contain; }
+.tile-label {
+  flex: 0 0 auto;
+  padding: 12px 18px 16px;
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 900;
+  text-align: center;
+}
+@media (orientation: landscape) {
+  .hub-grid {
+    grid-template-columns: 1.15fr 1fr 1fr;
+    grid-template-rows: 1fr;
+  }
+  .tile-phone { grid-column: auto; }
+  .hub-logo { width: 72px; height: 72px; }
+}
+
+.shell-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(80px + var(--bar-h));
+  display: none;
+  align-items: center;
+  gap: 14px;
+  padding: var(--bar-h) 16px 0 calc(12px + var(--safe-l));
+  background: linear-gradient(180deg, #f6efe3 0%, #efe4d2 100%);
+  color: var(--ink);
+  z-index: 20;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+#app.is-in-app:not([data-screen="incoming"]):not([data-screen="call"]) .shell-bar { display: flex; }
+.shell-bar-title { margin: 0; font-size: clamp(22px, 3vw, 30px); font-weight: 800; }
+.home-btn {
+  width: 64px;
+  height: 64px;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 6px 16px rgba(47, 33, 24, 0.22);
+  cursor: pointer;
+  touch-action: manipulation;
+  z-index: 21;
+}
+.home-btn svg { width: 34px; height: 34px; }
+.home-btn:active { transform: scale(0.94); }
+
+/* Auf dem Telefon-Bildschirm schwebt der Knopf über dem Foto (kein Balken). */
+#app[data-part="home"] .shell-bar {
+  background: transparent;
+  box-shadow: none;
+  pointer-events: none;
+  height: calc(88px + var(--bar-h));
+}
+#app[data-part="home"] .shell-bar-title { display: none; }
+#app[data-part="home"] .home-btn { pointer-events: auto; }
+
+.stage-apps {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: calc(80px + var(--bar-h));
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 4;
+  background: #000;
+}
+#app[data-part="malen"] .stage-apps,
+#app[data-part="zuordnen"] .stage-apps {
+  visibility: visible;
+  pointer-events: auto;
+}
+.frame-app {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #000;
+  visibility: hidden;
+  pointer-events: none;
+}
+.frame-app.is-open {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+#screen-incoming, #screen-call { z-index: 80; }
+
+/* Fortschritt der 3-Sekunden-Haltung sitzt beim Übersichts-Titel. */
+#screen-hub #settings-progress,
+.settings-progress.is-hub {
+  left: calc(20px + var(--safe-l));
+  top: calc(20px + var(--bar-h));
+}

@@ -1,10 +1,10 @@
-// Ava/Romyfon V1.10 – eine App für beide iPads. Wer man ist (ava/romy),
+// Ava/Romyfon V1.20 – eine App für beide iPads. Wer man ist (ava/romy),
 // wird beim Einrichten gewählt („Wer bist du?“) und gespeichert (config.js).
 //
-// Bedienung (Kleinkind, ~2 Jahre): Auf dem Bildschirm ist nur das Foto des
-// anderen Kindes. Foto antippen = anrufen. Klingelt es, ist der ganze
-// Bildschirm „Annehmen“. Im Anruf gibt es nur den großen roten Auflegen-Knopf.
-// Einstellungen: oben links 3 Sekunden gedrückt halten (nur für Erwachsene).
+// Bedienung (Kleinkind, ~2 Jahre): Übersicht mit Telefon, Malen und Zuordnen.
+// Im Telefon: Foto antippen = anrufen. Klingelt es (auch in den anderen Apps),
+// ist der ganze Bildschirm „Annehmen“. Zurück: Knopf oben links.
+// Einstellungen: in der Übersicht den Namen 3 Sekunden gedrückt halten.
 //
 // Übernommen aus Hannafon V1.12: Signalisierung mit ping/pong + Warteschlange,
 // erneute Zustellung eines klingelnden Anrufs (Push → App öffnet), geteilter
@@ -56,7 +56,19 @@ const ui = {
     incoming: $("screen-incoming"),
     call: $("screen-call"),
     pick: $("screen-pick"),
+    hub: $("screen-hub"),
   },
+  hubHello: $("hub-hello"),
+  tilePhone: $("tile-phone"),
+  tilePhoneImg: $("tile-phone-img"),
+  tilePhoneLabel: $("tile-phone-label"),
+  tileMalen: $("tile-malen"),
+  tileZuordnen: $("tile-zuordnen"),
+  btnHome: $("btn-home"),
+  shellBar: $("shell-bar"),
+  shellBarTitle: $("shell-bar-title"),
+  stageApps: $("stage-apps"),
+  frames: { malen: $("frame-malen"), zuordnen: $("frame-zuordnen") },
   pickImgs: { ava: $("pick-img-ava"), romy: $("pick-img-romy") },
   pickCards: [$("pick-ava"), $("pick-romy")],
   btnPickCancel: $("btn-pick-cancel"),
@@ -79,7 +91,7 @@ const ui = {
   localVideo: $("local-video"),
   callStatus: $("call-status"),
   btnHangup: $("btn-hangup"),
-  hotspot: $("settings-hotspot"),
+  hotspot: $("hub-settings-hotspot"),
   settingsProgress: $("settings-progress"),
   sheet: $("settings-sheet"),
   stConn: $("st-conn"),
@@ -129,6 +141,7 @@ const state = {
   failTimer: null,
   lastTap: 0,
   sleep: { ava: false, romy: false }, // V1.01 Schlummermodus (vom Worker)
+  part: "hub", // V1.20: hub | home | malen | zuordnen (unter einem Anruf-Overlay)
 };
 
 const ME_NAME = SIDE.meName;
@@ -144,6 +157,9 @@ function applyIdentityTexts() {
   ui.screens.incoming.setAttribute("aria-label", `${OTHER_NAME} ruft an. Tippen zum Annehmen.`);
   ui.sheetMeta.textContent = `${APP_NAME} ${VERSION} · ${ME_NAME}s iPad · ruft ${OTHER_NAME} an`;
   ui.stOtherLabel.textContent = `${OTHER_NAME}s iPad`;
+  if (ui.hubHello) ui.hubHello.textContent = ME_NAME ? `Hallo, ${ME_NAME}` : "";
+  if (ui.tilePhoneLabel) ui.tilePhoneLabel.textContent = OTHER_NAME ? `${OTHER_NAME} anrufen` : "Telefon";
+  if (ui.tilePhone) ui.tilePhone.setAttribute("aria-label", OTHER_NAME ? `${OTHER_NAME} anrufen` : "Telefon");
 }
 applyIdentityTexts();
 
@@ -155,12 +171,42 @@ function show(el, on) {
   el.hidden = !on;
 }
 
+const PARTS = new Set(["hub", "home", "malen", "zuordnen"]);
+const OVERLAYS = new Set(["incoming", "call"]);
+
+function openFrame(name) {
+  const frame = ui.frames[name];
+  if (!frame) return;
+  if (!frame.dataset.loaded) {
+    frame.src = name === "malen" ? "./apps/malen/index.html" : "./apps/zuordnen/index.html";
+    frame.dataset.loaded = "1";
+  }
+  for (const [k, el] of Object.entries(ui.frames)) el.classList.toggle("is-open", k === name);
+}
+
 function showScreen(name) {
+  if (PARTS.has(name) || name === "loading" || name === "code" || name === "pick") state.part = name;
   state.screen = name;
-  for (const [k, el] of Object.entries(ui.screens)) show(el, k === name);
   ui.app.dataset.screen = name;
+  ui.app.dataset.part = state.part || "";
+  ui.app.classList.toggle("is-in-app", ["home", "malen", "zuordnen"].includes(state.part));
+  // Iframes bleiben über #stage-apps unter dem Overlay sichtbar.
+  // Telefon-Home wird vom Overlay ersetzt (eigenes Foto), sonst findet
+  // der Text-Test die verdeckte Sektion zuerst.
+  for (const [k, el] of Object.entries(ui.screens)) {
+    if (k === "incoming" || k === "call") show(el, k === name);
+    else if (OVERLAYS.has(name)) show(el, false);
+    else show(el, k === state.part);
+  }
+  if (state.part === "malen" || state.part === "zuordnen") openFrame(state.part);
+  else {
+    for (const el of Object.values(ui.frames)) el.classList.remove("is-open");
+  }
+  const titles = { home: OTHER_NAME ? `${OTHER_NAME} anrufen` : "Telefon", malen: "Malen", zuordnen: "Zuordnen" };
+  if (ui.shellBarTitle) ui.shellBarTitle.textContent = titles[state.part] || "";
+  show(ui.shellBar, ["home", "malen", "zuordnen"].includes(state.part));
   setCallActive(name === "call");
-  if (name === "home" || name === "incoming" || name === "call") requestLayout();
+  if (name === "home" || name === "incoming" || name === "call" || name === "hub") requestLayout();
 }
 
 let toastTimer = null;
@@ -171,13 +217,23 @@ function toast(text, ms = 2600) {
   toastTimer = setTimeout(() => show(ui.toast, false), ms);
 }
 
+function goHub() {
+  if (!state.config) {
+    showScreen("code");
+    return;
+  }
+  showScreen("hub");
+}
+
+// Nach einem Anruf zurück in den Teil, der offen war (Malen bleibt im iframe).
 function goHome() {
   if (!state.config) {
     showScreen("code");
     return;
   }
-  showScreen("home");
-  updateHomeStatus();
+  const part = PARTS.has(state.part) ? state.part : "hub";
+  showScreen(part);
+  if (part === "home") updateHomeStatus();
 }
 
 function updateHomeStatus() {
@@ -239,6 +295,17 @@ function placePhotos() {
     ui.pulse.style.top = `${p.top + meta.focus.y * p.height}px`;
   }
   layoutDocks();
+  updateHubTile();
+}
+
+function updateHubTile() {
+  const img = ui.tilePhoneImg;
+  if (!img || !state.photoUrls.landscape) return;
+  const orient = state.orient || (viewSize().w >= viewSize().h ? "landscape" : "portrait");
+  const url = state.photoUrls[orient] || state.photoUrls.landscape;
+  if (img.getAttribute("src") !== url) img.src = url;
+  const focus = state.photoMeta[orient]?.focus;
+  if (focus) img.style.objectPosition = `${focus.x * 100}% ${focus.y * 100}%`;
 }
 
 // ---------------------------------------------------------------------------
@@ -494,6 +561,7 @@ async function loadPhotos() {
   }
   placePhotos();
   await Promise.all(ui.photos.map((img) => img.decode?.().catch(() => {})));
+  updateHubTile();
 }
 
 function consumeInviteCode() {
@@ -532,7 +600,7 @@ async function afterAuth(cfg, code) {
   syncWakeLock();
   connectSignaling();
   const incoming = incomingFromUrl();
-  goHome();
+  goHub();
   if (incoming) expectIncoming();
   refreshPushUi().catch(() => {});
 }
@@ -608,7 +676,7 @@ async function showPicker(canCancel) {
 function choose(side) {
   if (side !== "ava" && side !== "romy") return;
   if (side === SIDE.me) {
-    goHome();
+    goHub();
     return;
   }
   if (state.inCall || state.pending) hangup(false);
@@ -625,10 +693,24 @@ for (const card of ui.pickCards) {
     choose(card.dataset.pick);
   });
 }
-ui.btnPickCancel.addEventListener("click", () => goHome());
+ui.btnPickCancel.addEventListener("click", () => goHub());
 ui.btnIdentity.addEventListener("click", () => {
   show(ui.sheet, false);
   if (state.config) showPicker(!!SIDE.me).catch(() => {});
+});
+
+// V1.20 Übersicht
+ui.tilePhone.addEventListener("click", () => { unlockAudio(true); showScreen("home"); });
+ui.tileMalen.addEventListener("click", () => { unlockAudio(true); showScreen("malen"); });
+ui.tileZuordnen.addEventListener("click", () => { unlockAudio(true); showScreen("zuordnen"); });
+ui.btnHome.addEventListener("click", (ev) => {
+  ev.stopPropagation();
+  if (state.inCall || state.pending || state.screen === "incoming" || state.screen === "call") return;
+  unlockAudio(true);
+  goHub();
+});
+window.addEventListener("message", (ev) => {
+  if (ev.data?.type === "avaromy-gesture") unlockAudio(true);
 });
 
 // ---------------------------------------------------------------------------
@@ -1284,6 +1366,9 @@ window.__avaromyTest = {
   signaling: () => state.signaling.debug(),
   otherOnline: () => state.otherOnline,
   sleep: () => ({ ...state.sleep }),
+  part: () => state.part,
+  frameOpen: (name) => !!ui.frames[name]?.classList.contains("is-open"),
+  frameLoaded: (name) => ui.frames[name]?.dataset.loaded === "1",
   openSettings: () => openSettings(),
   settingsOpen: () => !ui.sheet.hidden,
   pauseSignaling: () => state.signaling.pause(),

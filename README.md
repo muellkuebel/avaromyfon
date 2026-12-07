@@ -1,8 +1,10 @@
-# Ava/Romyfon V1.10
+# Ava/Romyfon V1.20
 
 Eine App für Avas und Romys iPad. Beim ersten Start: Familien-Code eingeben, dann „Wer bist du?“ –
-Ava oder Romy antippen. Danach zeigt die App das Foto der anderen; Foto antippen ruft sie an.
-Mond-Knopf unten rechts = Schlummermodus.
+Ava oder Romy antippen. Danach kommt die Übersicht mit Telefon, Malen und Zuordnen.
+Ein Anruf kommt immer an, auch während des Malens. Mond-Knopf im Telefon = Schlummermodus.
+Zurück zur Übersicht: Knopf oben links. Einstellungen / Person wechseln: in der Übersicht
+den Namen „Ava/Romyfon“ 3 Sekunden gedrückt halten.
 
 - Adresse: https://muellkuebel.github.io/avaromyfon/
 - Signalisierung, Push und Fotos: Cloudflare Worker `avaromyfon` (Fotos nur mit Familien-Code).

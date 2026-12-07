@@ -1,0 +1,961 @@
+/* Kinder Mal-App — iPad-first finger painting */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #000;
+  color: #fff;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  position: fixed;
+  inset: 0;
+  touch-action: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  filter: none;
+}
+
+:root {
+  /* Rail width/height for palette & templates — sized to fit 11+clear on iPad Air short side */
+  --rail: 1.7cm;
+  --btn: 1.05cm;
+  --btn-gap: 0;
+  --stage-margin: 0.12cm;
+  /* Extra inset from white canvas so button borders aren't eaten */
+  --rail-inset-canvas: 0.36cm;
+  --rail-inset-outer: 0.1cm;
+  --rail-motion: 220ms;
+  /* Invisible wheel hit: extra depth toward the sheet, past the visible sliver */
+  --hit-extra: 1.05cm;
+  --hit-span: 11cm;
+  /* Extra invisible hit on open buttons, toward the sheet only (inside the rail inset) */
+  --btn-hit-side: 0.3cm;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  filter: none;
+  display: grid;
+  /* Landscape: colors LEFT, stage CENTER, templates RIGHT (narrow sides) */
+  grid-template-columns: var(--rail) 1fr var(--rail);
+  grid-template-rows: 1fr;
+  grid-template-areas: "palette stage templates";
+  padding:
+    env(safe-area-inset-top, 0px)
+    env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px)
+    env(safe-area-inset-left, 0px);
+  gap: 0;
+  align-items: stretch;
+  justify-items: stretch;
+}
+
+@media (orientation: portrait) {
+  #app {
+    /* Portrait: templates TOP, stage CENTER, colors BOTTOM (narrow/short edges) */
+    grid-template-columns: 1fr;
+    grid-template-rows: var(--rail) 1fr var(--rail);
+    grid-template-areas:
+      "templates"
+      "stage"
+      "palette";
+  }
+}
+
+#bezel {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* —— Palette (colors) —— */
+#palette {
+  grid-area: palette;
+  background: #000;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-evenly;
+  gap: var(--btn-gap);
+  /* Default = landscape: outer (left) small, canvas (right) larger inset */
+  padding: 0.1cm var(--rail-inset-canvas) 0.1cm var(--rail-inset-outer);
+  z-index: 3;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (orientation: landscape) {
+  #palette {
+    flex-direction: column;
+  }
+}
+
+@media (orientation: portrait) {
+  #palette {
+    flex-direction: row;
+  }
+}
+
+/* display:contents so 11 swatches + clear share space-evenly on #palette */
+#swatches {
+  display: contents;
+}
+
+/* Hit box fills the gap to the next color. The painted circle stays --btn. */
+.swatch {
+  flex: 1 1 0;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  aspect-ratio: auto;
+  display: grid;
+  place-items: center;
+  touch-action: manipulation;
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.swatch-face {
+  width: var(--btn);
+  height: var(--btn);
+  border-radius: 50%;
+  border: 0.1cm solid transparent;
+  background: var(--c);
+  box-shadow: inset 0 -0.06cm 0.1cm rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+}
+
+.swatch.white .swatch-face {
+  border-color: #555;
+  box-shadow:
+    inset 0 -0.06cm 0.1cm rgba(0, 0, 0, 0.12),
+    0 0 0 0.04cm #333;
+}
+
+.swatch.active {
+  z-index: 2;
+}
+
+.swatch.active .swatch-face {
+  border: 0.14cm solid #fff;
+  transform: scale(1.12);
+  box-shadow:
+    0 0 0 0.06cm rgba(255, 255, 255, 0.35),
+    inset 0 -0.06cm 0.1cm rgba(0, 0, 0, 0.2);
+}
+
+.swatch.white.active .swatch-face {
+  border-color: #fff;
+  box-shadow:
+    0 0 0 0.06cm rgba(255, 255, 255, 0.5),
+    0 0 0 0.12cm #666,
+    inset 0 -0.06cm 0.1cm rgba(0, 0, 0, 0.12);
+}
+
+#clear-btn {
+  flex: 1 1 0;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #888;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  touch-action: manipulation;
+  z-index: 2;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.clear-face {
+  width: calc(var(--btn) * 0.85);
+  height: calc(var(--btn) * 0.85);
+  min-width: 0.85cm;
+  min-height: 0.85cm;
+  border-radius: 50%;
+  border: 0.07cm solid #444;
+  background: #1a1a1a;
+  color: inherit;
+  display: grid;
+  place-items: center;
+  padding: 0.15cm;
+  pointer-events: none;
+  transition: color 0.12s, border-color 0.12s, background 0.12s;
+}
+
+#clear-btn:active .clear-face,
+#clear-btn:hover .clear-face {
+  color: #fff;
+  border-color: #888;
+  background: #2a2a2a;
+}
+
+/* —— Templates strip —— */
+#templates {
+  grid-area: templates;
+  background: #000;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-evenly;
+  gap: var(--btn-gap);
+  /* Default = landscape: canvas (left) larger inset, outer (right) small */
+  padding: 0.1cm var(--rail-inset-outer) 0.1cm var(--rail-inset-canvas);
+  z-index: 3;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* display:contents so template buttons share space-evenly on #templates */
+#template-btns {
+  display: contents;
+}
+
+@media (orientation: landscape) {
+  #templates {
+    flex-direction: column;
+  }
+}
+
+@media (orientation: portrait) {
+  #templates {
+    flex-direction: row;
+    /* Top rail: canvas is below → more padding-bottom */
+    padding: var(--rail-inset-outer) 0.1cm var(--rail-inset-canvas) 0.1cm;
+  }
+
+  #palette {
+    /* Bottom rail: canvas is above → more padding-top */
+    padding: var(--rail-inset-canvas) 0.1cm var(--rail-inset-outer) 0.1cm;
+  }
+}
+
+.template-btn {
+  flex: 1 1 0;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+  aspect-ratio: auto;
+  padding: 0;
+  touch-action: manipulation;
+  appearance: none;
+  -webkit-appearance: none;
+  display: grid;
+  place-items: center;
+  color: #ddd;
+  overflow: visible;
+  position: relative;
+  z-index: 1;
+}
+
+.tpl-face {
+  width: var(--btn);
+  height: var(--btn);
+  border-radius: 50%;
+  border: 0.1cm solid #333;
+  background: #1a1a1a;
+  display: grid;
+  place-items: center;
+  padding: 0.12cm;
+  overflow: hidden;
+  pointer-events: none;
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+}
+
+.template-btn svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  /* Icons stay upright relative to the user as the device rotates
+     (layout reflows; content-orientation keeps them screen-upright). */
+  transform: rotate(var(--icon-rot, 0deg));
+  transform-origin: center center;
+}
+
+.template-btn.active {
+  z-index: 2;
+}
+
+.template-btn.active .tpl-face {
+  border-color: #fff;
+  background: #2a2a2a;
+  transform: scale(1.1);
+  box-shadow: 0 0 0 0.06cm rgba(255, 255, 255, 0.3);
+}
+
+.template-btn:active .tpl-face {
+  background: #333;
+}
+
+.template-btn.blank-btn svg {
+  opacity: 0.55;
+}
+
+/* —— Square stage —— */
+#stage-wrap {
+  grid-area: stage;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  padding: var(--stage-margin);
+  /* Black bezel fills the wrap; white square sits centered */
+  background: transparent;
+}
+
+#stage {
+  position: relative;
+  background: #fff;
+  overflow: hidden;
+  border-radius: 1.0cm;
+  isolation: isolate;
+  /* Size set by JS to min(available w, available h) — square */
+  width: 100px;
+  height: 100px;
+  flex-shrink: 0;
+  /* No box-shadow: soft glow looks like iOS blur around the white canvas */
+  box-shadow: none;
+  filter: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+#canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+  border-radius: inherit;
+  background: #fff;
+  z-index: 1;
+}
+
+#template-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+#template-overlay svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* mm reference: 10mm — JS converts stroke width */
+#mm-ref {
+  position: absolute;
+  width: 10mm;
+  height: 10mm;
+  left: -100vw;
+  top: -100vh;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Very short displays: shrink rail/buttons so all 12 palette items fit */
+@media (max-height: 700px) and (orientation: landscape) {
+  :root {
+    --rail: 1.45cm;
+    --btn: 0.85cm;
+    --rail-inset-canvas: 0.28cm;
+    --stage-margin: 0.08cm;
+  }
+}
+
+@media (max-width: 700px) and (orientation: portrait) {
+  :root {
+    --rail: 1.45cm;
+    --btn: 0.85cm;
+    --rail-inset-canvas: 0.28cm;
+    --stage-margin: 0.08cm;
+  }
+}
+
+/* Rails stay in the layout so they can fly. Closed = off the outer edge. */
+
+:root {
+  --wheel: 15cm;
+  --peek: 1.38cm;
+}
+
+.edge-wheel {
+  position: absolute;
+  width: var(--wheel);
+  height: var(--wheel);
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  z-index: 4;
+  overflow: hidden;
+  touch-action: none;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  color: #f4f4f5;
+  box-shadow:
+    0 0 0 0.1cm #0a0a0a,
+    0 0 0 0.18cm rgba(255, 255, 255, 0.94),
+    inset 0 0 0 0.1cm rgba(0, 0, 0, 0.28);
+}
+
+.color-wheel {
+  background: conic-gradient(from 0deg,
+    #141414 0deg 48deg,
+    #E63946 54deg,
+    #FF8C42 64deg,
+    #FFD60A 74deg,
+    #52B788 84deg,
+    #00B4D8 94deg,
+    #4361EE 104deg,
+    #9B5DE5 114deg,
+    #FF6B9D 124deg,
+    #8B5E3C 132deg,
+    #4A4A4A 139deg,
+    #ffffff 146deg,
+    #141414 156deg 360deg);
+}
+
+.color-wheel::after,
+.tpl-wheel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.color-wheel::after {
+  background: radial-gradient(circle at 70% 50%, rgba(255, 255, 255, 0.22), transparent 28%);
+}
+
+.tpl-wheel {
+  background: radial-gradient(circle at 18% 50%, #2c2c2c 0%, #141414 42%, #0c0c0c 100%);
+}
+
+.tpl-wheel::after {
+  background: radial-gradient(circle at 16% 46%, rgba(255, 255, 255, 0.14), transparent 26%);
+}
+
+@media (orientation: landscape) {
+  #color-wheel {
+    left: calc(var(--peek) - var(--wheel));
+    top: 50%;
+    margin-top: calc(var(--wheel) / -2);
+  }
+
+  #template-wheel {
+    right: calc(var(--peek) - var(--wheel));
+    top: 50%;
+    margin-top: calc(var(--wheel) / -2);
+  }
+}
+
+@media (orientation: portrait) {
+  .color-wheel {
+    background: conic-gradient(from 0deg,
+      #4361EE 0deg,
+      #9B5DE5 10deg,
+      #FF6B9D 20deg,
+      #8B5E3C 28deg,
+      #4A4A4A 35deg,
+      #ffffff 42deg,
+      #141414 50deg 310deg,
+      #E63946 318deg,
+      #FF8C42 330deg,
+      #FFD60A 342deg,
+      #52B788 352deg,
+      #00B4D8 358deg,
+      #4361EE 360deg);
+  }
+
+  .color-wheel::after {
+    background: radial-gradient(circle at 50% 22%, rgba(255, 255, 255, 0.22), transparent 28%);
+  }
+
+  .tpl-wheel {
+    background: radial-gradient(circle at 50% 82%, #2c2c2c 0%, #141414 42%, #0c0c0c 100%);
+  }
+
+  .tpl-wheel::after {
+    background: radial-gradient(circle at 50% 84%, rgba(255, 255, 255, 0.14), transparent 26%);
+  }
+
+  #color-wheel {
+    bottom: calc(var(--peek) - var(--wheel));
+    left: 50%;
+    margin-left: calc(var(--wheel) / -2);
+  }
+
+  #template-wheel {
+    top: calc(var(--peek) - var(--wheel));
+    left: 50%;
+    margin-left: calc(var(--wheel) / -2);
+  }
+}
+
+.wheel-grip {
+  display: none;
+}
+
+.wheel-grip svg {
+  width: 0.4cm;
+  height: 0.4cm;
+  display: block;
+}
+
+.color-wheel .wheel-grip {
+  right: 0.2cm;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.tpl-wheel .wheel-grip {
+  left: 0.2cm;
+  top: 50%;
+  transform: translateY(-50%) rotate(180deg);
+}
+
+@media (orientation: portrait) {
+  .color-wheel .wheel-grip {
+    right: auto;
+    left: 50%;
+    top: 0.2cm;
+    transform: translateX(-50%) rotate(-90deg);
+  }
+
+  .tpl-wheel .wheel-grip {
+    left: 50%;
+    top: auto;
+    bottom: 0.2cm;
+    transform: translateX(-50%) rotate(90deg);
+  }
+}
+
+/* Pictures in the collapsed template disc: no button ring. */
+#peek-pics {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.peek-pic {
+  position: absolute;
+  width: 1.28cm;
+  height: 1.28cm;
+  margin: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  transform: translate(-50%, -50%) rotate(var(--icon-rot, 0deg));
+  color: #f7f7f7;
+}
+
+.peek-pic svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Along the visible rim. Outer pair sits on the circumference so the disc crops them. */
+@media (orientation: landscape) {
+  .peek-pic:nth-child(1) { left: 6.1%; top: 26%; }
+  .peek-pic:nth-child(2) { left: 1.6%; top: 40%; }
+  .peek-pic:nth-child(3) { left: 1.6%; top: 60%; }
+  .peek-pic:nth-child(4) { left: 6.1%; top: 74%; }
+}
+
+@media (orientation: portrait) {
+  .peek-pic:nth-child(1) { left: 26%; top: 93.9%; }
+  .peek-pic:nth-child(2) { left: 40%; top: 98.6%; }
+  .peek-pic:nth-child(3) { left: 60%; top: 98.6%; }
+  .peek-pic:nth-child(4) { left: 74%; top: 93.9%; }
+}
+
+/* Snappy rail motion. Enabled after first paint so load does not animate. */
+#app.motion-on .swatch,
+#app.motion-on #clear-btn,
+#app.motion-on .template-btn,
+#app.motion-on .edge-wheel {
+  transition:
+    transform var(--rail-motion) ease-out,
+    opacity calc(var(--rail-motion) - 30ms) ease-out,
+    visibility 0s linear 0s;
+}
+
+@media (orientation: landscape) {
+  #app:not(.colors-open) #palette .swatch,
+  #app:not(.colors-open) #palette #clear-btn {
+    transform: translate3d(-125%, 0, 0);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  #app:not(.templates-open) #templates .template-btn {
+    transform: translate3d(125%, 0, 0);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  #app.colors-open #color-wheel {
+    transform: translate3d(calc(-1 * (var(--peek) + 2.2cm)), 0, 0);
+  }
+
+  #app.templates-open #template-wheel {
+    transform: translate3d(calc(var(--peek) + 2.2cm), 0, 0);
+  }
+
+  /* Overlap a hair so a toddler press between two circles still hits one. */
+  #palette .swatch,
+  #palette #clear-btn,
+  #templates .template-btn {
+    margin-top: -3px;
+    margin-bottom: -3px;
+  }
+
+  /* Invisible hit grows right (colors) / left (templates) toward the sheet. */
+  #palette .swatch::before,
+  #templates .template-btn::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: var(--btn-hit-side);
+  }
+
+  #palette .swatch::before {
+    left: 100%;
+  }
+
+  #templates .template-btn::before {
+    right: 100%;
+  }
+}
+
+@media (orientation: portrait) {
+  #app:not(.colors-open) #palette .swatch,
+  #app:not(.colors-open) #palette #clear-btn {
+    transform: translate3d(0, 125%, 0);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  #app:not(.templates-open) #templates .template-btn {
+    transform: translate3d(0, -125%, 0);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  #app.colors-open #color-wheel {
+    transform: translate3d(0, calc(var(--peek) + 2.2cm), 0);
+  }
+
+  #app.templates-open #template-wheel {
+    transform: translate3d(0, calc(-1 * (var(--peek) + 2.2cm)), 0);
+  }
+
+  #palette .swatch,
+  #palette #clear-btn,
+  #templates .template-btn {
+    margin-left: -3px;
+    margin-right: -3px;
+  }
+
+  /* Invisible hit grows up (colors) / down (templates) toward the sheet. */
+  #palette .swatch::before,
+  #templates .template-btn::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: var(--btn-hit-side);
+  }
+
+  #palette .swatch::before {
+    bottom: 100%;
+  }
+
+  #templates .template-btn::before {
+    top: 100%;
+  }
+}
+
+#app.motion-on:not(.colors-open) #palette .swatch,
+#app.motion-on:not(.colors-open) #palette #clear-btn,
+#app.motion-on:not(.templates-open) #templates .template-btn,
+#app.motion-on.colors-open #color-wheel,
+#app.motion-on.templates-open #template-wheel {
+  transition:
+    transform var(--rail-motion) ease-out,
+    opacity calc(var(--rail-motion) - 40ms) ease-out,
+    visibility 0s linear var(--rail-motion);
+}
+
+#app.colors-open #color-wheel,
+#app.templates-open #template-wheel {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Bigger invisible target for the collapsed discs. Visual wheel is unchanged. */
+.wheel-hit {
+  position: absolute;
+  z-index: 6;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: transparent;
+  touch-action: none;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.wheel-hit:focus {
+  outline: none;
+}
+
+@media (orientation: landscape) {
+  #color-wheel-hit {
+    left: 0;
+    top: 50%;
+    width: calc(var(--peek) + var(--hit-extra));
+    height: var(--hit-span);
+    transform: translateY(-50%);
+  }
+
+  #template-wheel-hit {
+    right: 0;
+    top: 50%;
+    width: calc(var(--peek) + var(--hit-extra));
+    height: var(--hit-span);
+    transform: translateY(-50%);
+  }
+}
+
+@media (orientation: portrait) {
+  #color-wheel-hit {
+    left: 50%;
+    bottom: 0;
+    width: var(--hit-span);
+    height: calc(var(--peek) + var(--hit-extra));
+    transform: translateX(-50%);
+  }
+
+  #template-wheel-hit {
+    left: 50%;
+    top: 0;
+    width: var(--hit-span);
+    height: calc(var(--peek) + var(--hit-extra));
+    transform: translateX(-50%);
+  }
+}
+
+#app.colors-open #color-wheel-hit,
+#app.templates-open #template-wheel-hit {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.shred-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  overflow: hidden;
+  background: #000;
+  border-radius: inherit;
+  perspective: 1400px;
+}
+
+.shred-paper {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  overflow: hidden;
+  background: #fff;
+  border-radius: inherit;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  z-index: 2;
+  will-change: height;
+}
+
+.shred-art {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  object-fit: fill;
+  max-width: none;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-position: 0 0;
+  will-change: transform;
+}
+
+.shred-pull {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+  will-change: top, opacity;
+}
+
+.shred-hang {
+  position: absolute;
+  top: 0;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.22);
+}
+
+.shred-hang .shred-art {
+  position: absolute;
+  top: 0;
+}
+
+.shred-bar {
+  position: absolute;
+  left: 50%;
+  z-index: 6;
+  filter: drop-shadow(0 10px 8px rgba(0, 0, 0, 0.65));
+  pointer-events: none;
+  will-change: top, opacity;
+}
+
+.shred-bar svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.shred-page {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  background: #fff;
+  border-radius: inherit;
+  transform-origin: left center;
+  transform: rotateY(-92deg);
+  opacity: 0;
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.35);
+  backface-visibility: hidden;
+  overflow: hidden;
+}
+
+/* Lines ride on the incoming sheet from the first frame of the turn. */
+.shred-page-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.shred-page-lines svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.shred-page.shred-page-flip {
+  opacity: 1;
+  animation: shred-page-turn 720ms cubic-bezier(0.22, 0.82, 0.28, 1) forwards;
+}
+
+@keyframes shred-page-turn {
+  0% {
+    transform: rotateY(-92deg);
+    opacity: 1;
+  }
+  100% {
+    transform: rotateY(0deg);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #app.motion-on .swatch,
+  #app.motion-on #clear-btn,
+  #app.motion-on .template-btn,
+  #app.motion-on .edge-wheel,
+  #app.motion-on:not(.colors-open) #palette .swatch,
+  #app.motion-on:not(.colors-open) #palette #clear-btn,
+  #app.motion-on:not(.templates-open) #templates .template-btn,
+  #app.motion-on.colors-open #color-wheel,
+  #app.motion-on.templates-open #template-wheel,
+  .shred-page,
+  .shred-hang {
+    transition: none !important;
+    animation: none !important;
+  }
+}
