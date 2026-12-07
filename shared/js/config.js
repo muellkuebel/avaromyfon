@@ -1,14 +1,14 @@
 // Ava/Romyfon V1.22 – gemeinsame Einstellungen. EINE App für beide iPads:
 // wer man ist (ava/romy), wird beim ersten Einrichten gewählt („Wer bist du?“)
 // und bleibt fest (localStorage + IndexedDB). Kein Wechsel in der App.
-export const VERSION = "V1.22";
+export const VERSION = "V1.23";
 export const APP_NAME = "Ava/Romyfon";
 
 const P = "avaromyfon"; // eigene Schlüssel (alte Apps nutzen avafon-/romyfon-)
 export const STORAGE_CODE = `${P}-family-code`;
 export const STORAGE_DEVICE = `${P}-device-id`;
 export const STORAGE_IDENTITY = `${P}-identity`;
-export const MEDIA_CACHE = `${P}-media-v1.22`;
+export const MEDIA_CACHE = `${P}-media-v1.23`;
 
 export const NAMES = { ava: "Ava", romy: "Romy" };
 

@@ -62,6 +62,22 @@
     document.addEventListener("pointerdown", function () {
       try { if (window.parent !== window) parent.postMessage({ type: "avaromy-gesture" }, "*"); } catch (e) {}
     }, { capture: true });
+    (function notifyRails() {
+      if (window.parent === window) return;
+      var send = function () {
+        var app = document.getElementById("app");
+        var open = !!(app && (app.classList.contains("colors-open") || app.classList.contains("templates-open")));
+        try { parent.postMessage({ type: "avaromy-malen-rails", open: open }, "*"); } catch (e) {}
+      };
+      var ready = function () {
+        var app = document.getElementById("app");
+        if (!app) return;
+        send();
+        new MutationObserver(send).observe(app, { attributes: true, attributeFilter: ["class"] });
+      };
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready);
+      else ready();
+    })();
   </script>
 </body>
 </html>

@@ -551,7 +551,7 @@ html.is-standalone .statusbar-fill { display: block; }
 .pick-name { font-size: clamp(30px, 4.4vmin, 46px); font-weight: 900; }
 .pick-cancel { min-width: 220px; }
 
-/* ---- V1.22 Übersicht + schwebender Zurück-Knopf + App-Rahmen -------------- */
+/* ---- V1.23 Übersicht + schwebender Zurück-Knopf + App-Rahmen -------------- */
 #screen-hub {
   display: flex;
   flex-direction: column;
@@ -712,6 +712,15 @@ html.is-standalone .statusbar-fill { display: block; }
 }
 .home-btn svg { width: 34px; height: 34px; }
 .home-btn:active { transform: scale(0.94); }
+.shell-bar, .home-btn {
+  transition: opacity 220ms ease, visibility 220ms ease;
+}
+#app.is-home-hidden .shell-bar,
+#app.is-home-hidden .home-btn {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
 
 .stage-apps {
   position: absolute;

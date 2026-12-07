@@ -1,4 +1,4 @@
-// Ava/Romyfon V1.22 – eine App für beide iPads. Wer man ist (ava/romy),
+// Ava/Romyfon V1.23 – eine App für beide iPads. Wer man ist (ava/romy),
 // wird beim Einrichten gewählt („Wer bist du?“) und gespeichert (config.js).
 //
 // Bedienung (Kleinkind, ~2 Jahre): Übersicht mit Telefon, Malen und Zuordnen.
@@ -143,6 +143,7 @@ const state = {
   lastTap: 0,
   sleep: { ava: false, romy: false }, // V1.01 Schlummermodus (vom Worker)
   part: "hub", // V1.20: hub | home | malen | zuordnen (unter einem Anruf-Overlay)
+  malenRailsOpen: false,
 };
 
 const ME_NAME = SIDE.meName;
@@ -183,6 +184,7 @@ function openFrame(name) {
     frame.dataset.loaded = "1";
   }
   for (const [k, el] of Object.entries(ui.frames)) el.classList.toggle("is-open", k === name);
+  if (name === "malen") observeMalenRails();
 }
 
 function showScreen(name) {
@@ -208,6 +210,42 @@ function showScreen(name) {
   show(ui.shellBar, ["home", "malen", "zuordnen"].includes(state.part));
   setCallActive(name === "call");
   if (name === "home" || name === "incoming" || name === "call" || name === "hub") requestLayout();
+  syncHomeBtn();
+}
+
+function ownSleeping() {
+  return !!(SIDE.me && state.sleep[SIDE.me]);
+}
+
+function syncHomeBtn() {
+  const hide = ownSleeping() || (state.part === "malen" && state.malenRailsOpen);
+  ui.app.classList.toggle("is-home-hidden", hide);
+  if (ui.btnHome) {
+    ui.btnHome.setAttribute("aria-hidden", hide ? "true" : "false");
+    ui.btnHome.tabIndex = hide ? -1 : 0;
+  }
+}
+
+function observeMalenRails() {
+  const frame = ui.frames.malen;
+  if (!frame || frame.dataset.railHook === "1") return;
+  const attach = () => {
+    try {
+      const app = frame.contentDocument?.getElementById("app");
+      if (!app) return;
+      const sync = () => {
+        state.malenRailsOpen = app.classList.contains("colors-open") || app.classList.contains("templates-open");
+        syncHomeBtn();
+      };
+      sync();
+      new MutationObserver(sync).observe(app, { attributes: true, attributeFilter: ["class"] });
+      frame.dataset.railHook = "1";
+    } catch {
+      /* iframe noch nicht bereit */
+    }
+  };
+  frame.addEventListener("load", attach);
+  attach();
 }
 
 let toastTimer = null;
@@ -760,6 +798,10 @@ ui.btnHome.addEventListener("click", (ev) => {
 });
 window.addEventListener("message", (ev) => {
   if (ev.data?.type === "avaromy-gesture") unlockAudio(true);
+  if (ev.data?.type === "avaromy-malen-rails") {
+    state.malenRailsOpen = !!ev.data.open;
+    syncHomeBtn();
+  }
 });
 
 // ---------------------------------------------------------------------------
@@ -1169,6 +1211,7 @@ function applySleep(sleep) {
   syncWakeLock();
   if (!ui.sheet.hidden) paintSettings();
   updateHubTile();
+  syncHomeBtn();
 }
 
 ui.btnSleep.addEventListener("click", (ev) => {
@@ -1425,6 +1468,16 @@ window.__avaromyTest = {
   frameLoaded: (name) => ui.frames[name]?.dataset.loaded === "1",
   openSettings: () => openSettings(),
   settingsOpen: () => !ui.sheet.hidden,
+  homeHidden: () => {
+    if (!ui.app.classList.contains("is-home-hidden")) return false;
+    if (!ui.btnHome) return true;
+    const cs = getComputedStyle(ui.btnHome);
+    return cs.visibility === "hidden" || parseFloat(cs.opacity) === 0;
+  },
+  goPart: (name) => {
+    if (name === "hub") goHub();
+    else if (name === "home" || name === "malen" || name === "zuordnen") showScreen(name);
+  },
   tileBadge: () => {
     const badge = ui.tilePhoneBadge;
     const art = ui.tilePhoneImg?.closest(".tile-art") || badge?.parentElement;
