@@ -1,4 +1,4 @@
-// Ava/Romyfon V1.24 – eine App für beide iPads. Wer man ist (ava/romy),
+// Ava/Romyfon V1.25 – eine App für beide iPads. Wer man ist (ava/romy),
 // wird beim Einrichten gewählt („Wer bist du?“) und gespeichert (config.js).
 //
 // Bedienung (Kleinkind, ~2 Jahre): Übersicht mit Telefon, Malen und Zuordnen.
@@ -11,7 +11,7 @@
 // entsperrter AudioContext + Keep-Alive, „Tippen zum Annehmen“, Kamera-Prime
 // beim ersten Tippen, Bildschirm-Wachhalten, randloses Layout (100dvh,
 // viewport-fit=cover, --ios-gap, Neu-Layout beim Drehen).
-import { SIDE, VERSION, APP_NAME, NAMES, STORAGE_CODE, normalizeCode, getDeviceId, setIdentity, hydrateIdentity } from "./config.js";
+import { SIDE, VERSION, APP_NAME, NAMES, STORAGE_CODE, STORAGE_GUIDE_INSTALL, STORAGE_GUIDE_PERMS, STORAGE_GUIDE_ACCESS, normalizeCode, getDeviceId, setIdentity, hydrateIdentity } from "./config.js";
 import {
   auth,
   loadConfig,
@@ -57,6 +57,9 @@ const ui = {
     call: $("screen-call"),
     pick: $("screen-pick"),
     hub: $("screen-hub"),
+    "guide-install": $("screen-guide-install"),
+    "guide-perms": $("screen-guide-perms"),
+    "guide-access": $("screen-guide-access"),
   },
   hubHello: $("hub-hello"),
   tilePhone: $("tile-phone"),
@@ -188,7 +191,7 @@ function openFrame(name) {
 }
 
 function showScreen(name) {
-  if (PARTS.has(name) || name === "loading" || name === "code" || name === "pick") state.part = name;
+  if (PARTS.has(name) || name === "loading" || name === "code" || name === "pick" || name === "guide-install" || name === "guide-perms" || name === "guide-access") state.part = name;
   state.screen = name;
   ui.app.dataset.screen = name;
   ui.app.dataset.part = state.part || "";
@@ -258,7 +261,7 @@ function toast(text, ms = 2600) {
 
 function goHub() {
   if (!state.config) {
-    showScreen("code");
+    showCodeOrGuides();
     return;
   }
   showScreen("hub");
@@ -267,7 +270,7 @@ function goHub() {
 // Nach einem Anruf zurück in den Teil, der offen war (Malen bleibt im iframe).
 function goHome() {
   if (!state.config) {
-    showScreen("code");
+    showCodeOrGuides();
     return;
   }
   const part = PARTS.has(state.part) ? state.part : "hub";
@@ -343,8 +346,6 @@ function updateHubTile() {
   const orient = state.orient || (viewSize().w >= viewSize().h ? "landscape" : "portrait");
   const url = state.photoUrls[orient] || state.photoUrls.landscape;
   if (img.getAttribute("src") !== url) img.src = url;
-  const focus = state.photoMeta[orient]?.focus;
-  if (focus) img.style.objectPosition = `${focus.x * 100}% ${focus.y * 100}%`;
   const otherAsleep = !!(SIDE.other && state.sleep[SIDE.other]);
   if (ui.tilePhone) {
     ui.tilePhone.classList.toggle("is-other-sleeping", otherAsleep);
@@ -357,14 +358,9 @@ function updateHubTile() {
   placeTileBadge();
 }
 
-function tileFaceInArt(artW, artH) {
-  const orient = state.orient || (viewSize().w >= viewSize().h ? "landscape" : "portrait");
-  const meta = state.photoMeta[orient];
-  const fb = meta?.faceBox;
-  if (!fb || !meta.w || !meta.h || !artW || !artH) return null;
-  const s = Math.max(artW / meta.w, artH / meta.h);
-  const dw = meta.w * s, dh = meta.h * s;
-  const fx = meta.focus?.x ?? 0.5, fy = meta.focus?.y ?? 0.45;
+function coverFaceRect(artW, artH, imgW, imgH, fx, fy, fb) {
+  const s = Math.max(artW / imgW, artH / imgH);
+  const dw = imgW * s, dh = imgH * s;
   const left = fx * (artW - dw);
   const top = fy * (artH - dh);
   return {
@@ -375,31 +371,74 @@ function tileFaceInArt(artW, artH) {
   };
 }
 
+function rectsOverlap(a, b, gap = 0) {
+  return a.l < b.r + gap && a.r > b.l - gap && a.t < b.b + gap && a.b > b.t - gap;
+}
+
+// V1.25: Hörer bleibt oben rechts. object-position schiebt das Gesicht aus der Ecke.
+function tileFocusForBadge(artW, artH, imgW, imgH, focus, fb, badgeRect, gap = 8) {
+  const clamp01 = (v) => Math.min(1, Math.max(0, v));
+  const faceAt = (x, y) => coverFaceRect(artW, artH, imgW, imgH, x, y, fb);
+  const visibleScore = (f) => {
+    const visW = Math.min(f.r, artW) - Math.max(f.l, 0);
+    const visH = Math.min(f.b, artH) - Math.max(f.t, 0);
+    const faceW = Math.max(1, f.r - f.l), faceH = Math.max(1, f.b - f.t);
+    return (Math.max(0, visW) / faceW) * (Math.max(0, visH) / faceH);
+  };
+  let fx = clamp01(focus.x ?? 0.5), fy = clamp01(focus.y ?? 0.45);
+  if (!rectsOverlap(faceAt(fx, fy), badgeRect, gap)) return { x: fx, y: fy };
+  const steps = 24;
+  let best = null;
+  for (let i = 0; i <= steps; i++) {
+    for (let j = 0; j <= steps; j++) {
+      const x = i / steps, y = j / steps;
+      const f = faceAt(x, y);
+      const vis = visibleScore(f);
+      if (vis < 0.68) continue;
+      const clear = !rectsOverlap(f, badgeRect, gap);
+      const dist = (x - fx) ** 2 + (y - fy) ** 2;
+      const overlap = Math.max(0, Math.min(f.r, badgeRect.r + gap) - Math.max(f.l, badgeRect.l - gap))
+        * Math.max(0, Math.min(f.b, badgeRect.b + gap) - Math.max(f.t, badgeRect.t - gap));
+      const score = (clear ? 0 : 1e6) + (clear ? dist : overlap) - vis;
+      if (!best || score < best.score) best = { x, y, score, clear, vis };
+    }
+  }
+  return best ? { x: best.x, y: best.y } : { x: fx, y: fy };
+}
+
+function tileFaceInArt(artW, artH) {
+  const orient = state.orient || (viewSize().w >= viewSize().h ? "landscape" : "portrait");
+  const meta = state.photoMeta[orient];
+  const fb = meta?.faceBox;
+  if (!fb || !meta.w || !meta.h || !artW || !artH) return null;
+  const focus = state.tileFocus || meta.focus || { x: 0.5, y: 0.45 };
+  return coverFaceRect(artW, artH, meta.w, meta.h, focus.x ?? 0.5, focus.y ?? 0.45, fb);
+}
+
 function placeTileBadge() {
   const badge = ui.tilePhoneBadge;
-  const art = ui.tilePhoneImg?.closest(".tile-art") || badge?.parentElement;
+  const img = ui.tilePhoneImg;
+  const art = img?.closest(".tile-art") || badge?.parentElement;
   if (!badge || !art) return;
   const artW = art.clientWidth, artH = art.clientHeight;
   if (!artW || !artH) return;
-  const size = badge.offsetWidth || 72;
-  const pad = Math.max(10, Math.round(size * 0.14));
-  const face = tileFaceInArt(artW, artH);
-  const step = Math.max(8, Math.round(size * 0.2));
-  const candidates = [];
-  for (let y = pad; y <= artH - pad - size; y += step) candidates.push({ x: artW - pad - size, y });
-  for (let x = artW - pad - size; x >= pad; x -= step) candidates.push({ x, y: pad });
-  candidates.push({ x: artW - pad - size, y: Math.max(pad, artH - pad - size) });
-  candidates.push({ x: pad, y: pad });
-  const gap = 10;
-  const hits = (p) => {
-    if (!face) return false;
-    return p.x < face.r + gap && p.x + size > face.l - gap && p.y < face.b + gap && p.y + size > face.t - gap;
-  };
-  const pos = candidates.find((p) => p.x >= 0 && p.y >= 0 && p.x + size <= artW + 0.5 && p.y + size <= artH + 0.5 && !hits(p))
-    || { x: artW - pad - size, y: pad };
-  badge.style.left = `${Math.round(pos.x)}px`;
-  badge.style.top = `${Math.round(pos.y)}px`;
-  badge.style.right = "auto";
+  // Immer oben rechts (CSS), nie verschieben.
+  badge.style.left = "";
+  badge.style.top = "";
+  badge.style.right = "";
+  badge.style.bottom = "";
+  const orient = state.orient || (viewSize().w >= viewSize().h ? "landscape" : "portrait");
+  const meta = state.photoMeta[orient];
+  const focus = meta?.focus || { x: 0.5, y: 0.45 };
+  if (meta?.faceBox && meta.w && meta.h) {
+    const br = badge.getBoundingClientRect();
+    const ar = art.getBoundingClientRect();
+    const badgeRect = { l: br.left - ar.left, t: br.top - ar.top, r: br.right - ar.left, b: br.bottom - ar.top };
+    state.tileFocus = tileFocusForBadge(artW, artH, meta.w, meta.h, focus, meta.faceBox, badgeRect, 8);
+  } else {
+    state.tileFocus = { x: focus.x, y: focus.y };
+  }
+  if (img && state.tileFocus) img.style.objectPosition = `${state.tileFocus.x * 100}% ${state.tileFocus.y * 100}%`;
 }
 
 // ---------------------------------------------------------------------------
@@ -590,6 +629,8 @@ window.visualViewport?.addEventListener("resize", requestLayout);
 
 // ---- iOS-Home-Bildschirm-Viewport (aus Hannafon V1.05/V1.07) ----------------
 function isStandalone() {
+  const t = window.__AVAROMY_VIEWPORT_TEST__;
+  if (t && typeof t.standalone === "boolean") return t.standalone;
   return window.matchMedia("(display-mode: standalone)").matches ||
     window.matchMedia("(display-mode: fullscreen)").matches ||
     window.navigator.standalone === true;
@@ -637,6 +678,116 @@ function updateViewportFix() {
   root.classList.toggle("is-standalone", standalone);
   root.style.setProperty("--ios-gap", `${gap}px`);
   root.dataset.orient = window.innerWidth >= window.innerHeight ? "landscape" : "portrait";
+}
+
+
+// ---------------------------------------------------------------------------
+// V1.25: Eltern-Anleitungen (A Installation nur im Browser, B Kamera/Mikrofon, C Geführter Zugriff, dann Code)
+
+const GUIDE_UI = {
+  install: { screen: "guide-install", flag: STORAGE_GUIDE_INSTALL, prev: "btn-guide-install-prev", next: "btn-guide-install-next", nextDone: "Weiter zu Kamera und Mikrofon" },
+  perms: { screen: "guide-perms", flag: STORAGE_GUIDE_PERMS, prev: "btn-guide-perms-prev", next: "btn-guide-perms-next", nextDone: "Weiter zu Geführter Zugriff" },
+  access: { screen: "guide-access", flag: STORAGE_GUIDE_ACCESS, prev: "btn-guide-access-prev", next: "btn-guide-access-next", nextDone: "Fertig – weiter zum Familien-Code" },
+};
+
+function guideFlag(key) {
+  try { return localStorage.getItem(key) === "1"; } catch { return false; }
+}
+function setGuideFlag(key) {
+  try { localStorage.setItem(key, "1"); } catch { /* ignore */ }
+}
+function isSafariBrowser() {
+  const ua = navigator.userAgent || "";
+  return /Safari/i.test(ua) && !/Chrome|Chromium|CriOS|FxiOS|Edg|OPR|Android/i.test(ua);
+}
+function isIpadLike() {
+  const ua = navigator.userAgent || "";
+  return /iPad/i.test(ua) || (/Macintosh/i.test(ua) && (navigator.maxTouchPoints || 0) > 1);
+}
+
+function showCodeOrGuides() {
+  if (!isStandalone() && !guideFlag(STORAGE_GUIDE_INSTALL)) {
+    showGuide("install");
+    return;
+  }
+  if (!guideFlag(STORAGE_GUIDE_PERMS)) {
+    showGuide("perms");
+    return;
+  }
+  if (!guideFlag(STORAGE_GUIDE_ACCESS)) {
+    showGuide("access");
+    return;
+  }
+  showScreen("code");
+}
+
+function showGuide(kind) {
+  const ui = GUIDE_UI[kind];
+  if (!ui) return;
+  showScreen(ui.screen);
+  setGuideStep(kind, 1);
+  if (kind === "install") {
+    const hint = $("guide-safari-hint");
+    show(hint, isIpadLike() && !isSafariBrowser());
+  }
+}
+
+function guideSteps(kind) {
+  return [...document.querySelectorAll(`.guide-step[data-guide="${kind}"]`)];
+}
+
+function setGuideStep(kind, n) {
+  const steps = guideSteps(kind);
+  if (!steps.length) return;
+  const max = steps.length;
+  const cur = Math.min(max, Math.max(1, n));
+  state.guideStep = state.guideStep || {};
+  state.guideStep[kind] = cur;
+  for (const el of steps) el.classList.toggle("is-on", Number(el.dataset.step) === cur);
+  const g = GUIDE_UI[kind];
+  const prev = $(g.prev);
+  const next = $(g.next);
+  show(prev, cur > 1);
+  if (next) next.textContent = cur >= max ? g.nextDone : "Weiter";
+}
+
+function advanceGuide(kind, delta) {
+  const steps = guideSteps(kind);
+  const cur = state.guideStep?.[kind] || 1;
+  const next = cur + delta;
+  if (next < 1) return;
+  if (next > steps.length) {
+    finishGuide(kind);
+    return;
+  }
+  setGuideStep(kind, next);
+}
+
+function finishGuide(kind) {
+  const g = GUIDE_UI[kind];
+  if (g) setGuideFlag(g.flag);
+  if (kind === "install") {
+    if (!guideFlag(STORAGE_GUIDE_PERMS)) showGuide("perms");
+    else if (!guideFlag(STORAGE_GUIDE_ACCESS)) showGuide("access");
+    else showScreen("code");
+    return;
+  }
+  if (kind === "perms") {
+    if (!guideFlag(STORAGE_GUIDE_ACCESS)) showGuide("access");
+    else showScreen("code");
+    return;
+  }
+  showScreen("code");
+}
+
+function bindGuides() {
+  $("btn-guide-install-next")?.addEventListener("click", () => advanceGuide("install", 1));
+  $("btn-guide-install-prev")?.addEventListener("click", () => advanceGuide("install", -1));
+  $("btn-guide-install-skip")?.addEventListener("click", () => finishGuide("install"));
+  $("btn-guide-perms-next")?.addEventListener("click", () => advanceGuide("perms", 1));
+  $("btn-guide-perms-prev")?.addEventListener("click", () => advanceGuide("perms", -1));
+  $("btn-guide-access-next")?.addEventListener("click", () => advanceGuide("access", 1));
+  $("btn-guide-access-prev")?.addEventListener("click", () => advanceGuide("access", -1));
 }
 
 // ---------------------------------------------------------------------------
@@ -706,7 +857,7 @@ async function tryStoredCode() {
   const code = invite || stored;
   show(ui.codeInstallHint, !isStandalone());
   if (!code) {
-    showScreen("code");
+    showCodeOrGuides();
     return;
   }
   try {
@@ -715,7 +866,7 @@ async function tryStoredCode() {
   } catch (err) {
     if (err?.status === 401 || invite || /Code/.test(err?.message || "")) {
       localStorage.removeItem(STORAGE_CODE);
-      showScreen("code");
+      showCodeOrGuides();
       if (invite) {
         ui.codeError.textContent = "Der Code im Link stimmt nicht.";
         show(ui.codeError, true);
@@ -1395,7 +1546,7 @@ async function fullReset() {
     }, { passive: false });
   }
   document.addEventListener("touchmove", (ev) => {
-    if (!ev.target.closest?.(".sheet-card")) ev.preventDefault();
+    if (!ev.target.closest?.(".sheet-card, .guide-screen")) ev.preventDefault();
   }, { passive: false });
   let lastTouchEnd = 0;
   document.addEventListener("touchend", (ev) => {
@@ -1418,6 +1569,7 @@ if ("serviceWorker" in navigator) {
 }
 
 bindAudioUnlock();
+bindGuides();
 updateViewportFix();
 hydrateIdentity().then((h) => {
   if (h.restored && !SIDE.me) {
@@ -1477,6 +1629,14 @@ window.__avaromyTest = {
   goPart: (name) => {
     if (name === "hub") goHub();
     else if (name === "home" || name === "malen" || name === "zuordnen") showScreen(name);
+  },
+  standalone: () => isStandalone(),
+  guideStep: (kind) => state.guideStep?.[kind] || 0,
+  skipGuides: () => {
+    setGuideFlag(STORAGE_GUIDE_INSTALL);
+    setGuideFlag(STORAGE_GUIDE_PERMS);
+    setGuideFlag(STORAGE_GUIDE_ACCESS);
+    if (state.screen === "guide-install" || state.screen === "guide-perms" || state.screen === "guide-access") showScreen("code");
   },
   tileBadge: () => {
     const badge = ui.tilePhoneBadge;

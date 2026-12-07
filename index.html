@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <!-- Ava/Romyfon V1.24 · eine App für Avas und Romys iPad. Generiert von scripts/build.mjs. -->
+  <!-- Ava/Romyfon V1.25 · eine App für Avas und Romys iPad. Generiert von scripts/build.mjs. -->
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -24,6 +24,431 @@
   <div id="app" data-screen="loading">
     <section id="screen-loading" class="screen screen-dark">
       <div class="spinner" aria-hidden="true"></div>
+    </section>
+
+    <section id="screen-guide-install" class="screen screen-cream guide-screen" hidden>
+      <div class="guide">
+        <header class="guide-head">
+          <p class="guide-kicker">Für Eltern</p>
+          <h1>So installierst du Ava/Romyfon</h1>
+          <p class="guide-lead">Damit Anrufe auch als Mitteilung ankommen, die App in Safari auf den Home-Bildschirm legen. Das dauert nur eine Minute.</p>
+          <p id="guide-safari-hint" class="guide-safari-hint" hidden>Bitte öffne diese Seite in <b>Safari</b> auf dem iPad. In anderen Browsern fehlt oft der Punkt „Zum Home-Bildschirm“.</p>
+        </header>
+        <div class="guide-stage" id="guide-install-stage">
+          <div class="guide-step is-on" data-guide="install" data-step="1">
+      <div class="guide-copy">
+        <p class="guide-step-kicker">Schritt 1 von 3</p>
+        <h2>Teilen-Taste tippen</h2>
+        <p class="guide-step-text">Tippe oben rechts in Safari auf die <b>Teilen</b>-Taste – das Quadrat mit dem Pfeil nach oben. Im Hoch- und Querformat sitzt sie ebenfalls oben rechts.</p>
+      </div>
+      <figure class="illus"><div class="illus-frame"><div class="safari-mock "><div class="safari-bar">
+    <span class="safari-icon-wrap dim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M9 5v14"/></svg></span>
+    <span class="safari-icon-wrap dim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></span>
+    <div class="safari-pill"><span class="pill-ico"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><text x="4" y="17" font-size="12" font-weight="700" font-family="system-ui">AA</text></svg></span><span class="pill-host">muellkuebel.github.io</span><span class="pill-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.2-5.5"/><path d="M20 5v5h-5"/></svg></span></div>
+    <span class="safari-actions">
+      <span class="safari-icon-wrap is-target"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M8.2 7.8 12 4l3.8 3.8"/><path d="M6 11.5V18a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-6.5"/></svg><span class="tap-mark "><span class="tap-ring"></span><span class="tap-num">1</span></span></span>
+      <span class="safari-icon-wrap dim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></span>
+      <span class="safari-icon-wrap dim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="7" width="11" height="11" rx="2"/><path d="M9 7V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-1"/></svg></span>
+    </span>
+  </div><div class="safari-page">
+    <div class="mini-code">
+      <div class="mini-icon"></div>
+      <p class="mini-title">Ava/Romyfon einrichten</p>
+      <p class="mini-lead">Bitte den Familien-Code eingeben.</p>
+      <div class="mini-field">Familien-Code</div>
+      <div class="mini-btn">Weiter</div>
+    </div>
+  </div></div></div><figcaption>Beispielansicht</figcaption></figure>
+    </div>
+<div class="guide-step" data-guide="install" data-step="2">
+      <div class="guide-copy">
+        <p class="guide-step-kicker">Schritt 2 von 3</p>
+        <h2>„Zum Home-Bildschirm“ tippen</h2>
+        <p class="guide-step-text">Im Menü nach unten gehen und <b>Zum Home-Bildschirm</b> tippen (Symbol: Quadrat mit Plus).</p>
+      </div>
+      <figure class="illus"><div class="illus-frame"><div class="share-scene"><div class="safari-mock is-dimmed"><div class="safari-bar">
+    <span class="safari-icon-wrap dim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M9 5v14"/></svg></span>
+    <span class="safari-icon-wrap dim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></span>
+    <div class="safari-pill"><span class="pill-ico"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><text x="4" y="17" font-size="12" font-weight="700" font-family="system-ui">AA</text></svg></span><span class="pill-host">muellkuebel.github.io</span><span class="pill-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.2-5.5"/><path d="M20 5v5h-5"/></svg></span></div>
+    <span class="safari-actions">
+      <span class="safari-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M8.2 7.8 12 4l3.8 3.8"/><path d="M6 11.5V18a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-6.5"/></svg></span>
+      <span class="safari-icon-wrap dim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></span>
+      <span class="safari-icon-wrap dim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="7" width="11" height="11" rx="2"/><path d="M9 7V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-1"/></svg></span>
+    </span>
+  </div><div class="safari-page">
+    <div class="mini-code">
+      <div class="mini-icon"></div>
+      <p class="mini-title">Ava/Romyfon einrichten</p>
+      <p class="mini-lead">Bitte den Familien-Code eingeben.</p>
+      <div class="mini-field">Familien-Code</div>
+      <div class="mini-btn">Weiter</div>
+    </div>
+  </div></div>
+      <div class="share-sheet">
+        <div class="share-head">
+          <div class="share-app-ico"></div>
+          <div class="share-head-text"><b>Ava/Romyfon</b><span>muellkuebel.github.io</span></div>
+          <span class="share-options">Optionen <svg class="ios-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+        </div>
+        <div class="sheet-actions">
+          <div class="sheet-action"><span class="sheet-action-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 16V5h11"/></svg></span><span>Kopieren</span></div>
+          <div class="sheet-action"><span class="sheet-action-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 5h12v14l-6-3-6 3V5Z"/></svg></span><span>Zu Lesezeichen hinzufügen</span></div>
+          <div class="sheet-action"><span class="sheet-action-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8" cy="13" r="3.2"/><circle cx="16" cy="13" r="3.2"/><path d="M11.2 13h1.6M5 13H3.5M21 13h-1.5"/></svg></span><span>Zur Leseliste hinzufügen</span></div>
+          <div class="sheet-action"><span class="sheet-action-ico"></span><span>Weniger anzeigen</span></div>
+        </div>
+        <div class="sheet-group">
+          <div class="sheet-row "><span class="sheet-row-label">Lesezeichen hinzufügen zu …</span><svg class="ios-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
+          <div class="sheet-row "><span class="sheet-row-label">Als Favoriten sichern</span><svg class="ios-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
+          <div class="sheet-row "><span class="sheet-row-label">Zu Schnellnotiz hinzufügen</span><svg class="ios-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
+          <div class="sheet-row "><span class="sheet-row-label">Auf der Seite suchen</span><svg class="ios-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
+          <div class="sheet-row is-target"><span class="sheet-row-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="7" width="14" height="12" rx="2.5"/><path d="M12 10.5v5M9.5 13h5"/><path d="M8 7V6a4 4 0 0 1 8 0v1"/></svg></span><span class="sheet-row-label">Zum Home-Bildschirm</span><svg class="ios-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><span class="tap-mark "><span class="tap-ring"></span><span class="tap-num">2</span></span></div>
+        </div>
+        <div class="sheet-group">
+          <div class="sheet-row "><span class="sheet-row-label">Markierung</span><svg class="ios-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
+          <div class="sheet-row "><span class="sheet-row-label">Drucken</span><svg class="ios-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
+          <div class="sheet-row "><span class="sheet-row-label">In Safari öffnen</span><svg class="ios-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
+        </div>
+      </div>
+    </div></div><figcaption>Beispielansicht</figcaption></figure>
+    </div>
+<div class="guide-step" data-guide="install" data-step="3">
+      <div class="guide-copy">
+        <p class="guide-step-kicker">Schritt 3 von 3</p>
+        <h2>„Hinzufügen“ tippen</h2>
+        <p class="guide-step-text">Im Dialog oben rechts auf <b>Hinzufügen</b> tippen. Danach liegt Ava/Romyfon auf dem Home-Bildschirm.</p>
+      </div>
+      <figure class="illus"><div class="illus-frame"><div class="add-scene">
+      <div class="add-dialog">
+        <div class="add-bar"><span class="add-cancel">Abbrechen</span><span class="add-done is-target">Hinzufügen<span class="tap-mark "><span class="tap-ring"></span><span class="tap-num">3</span></span></span></div>
+        <div class="add-body">
+          <div class="share-app-ico add-ico"></div>
+          <div class="add-name">Ava/Romyfon</div>
+          <p class="add-url">muellkuebel.github.io</p>
+        </div>
+      </div>
+    </div></div><figcaption>Beispielansicht</figcaption></figure>
+    </div>
+        </div>
+        <footer class="guide-foot">
+          <div class="guide-nav">
+            <button type="button" id="btn-guide-install-prev" class="pill pill-cream" hidden>Zurück</button>
+            <button type="button" id="btn-guide-install-next" class="pill pill-green">Weiter</button>
+          </div>
+          <button type="button" id="btn-guide-install-skip" class="guide-skip">Ohne Installation weiter</button>
+          <p class="guide-skip-note">Ohne Installation kommen Anrufe nur an, während die Seite in Safari offen ist – nicht als Mitteilung.</p>
+        </footer>
+      </div>
+    </section>
+    <section id="screen-guide-perms" class="screen screen-cream guide-screen" hidden>
+      <div class="guide">
+        <header class="guide-head">
+          <p class="guide-kicker">Für Eltern</p>
+          <h1>Kamera und Mikrofon erlauben</h1>
+          <p class="guide-lead">Damit Ava und Romy sich sehen und hören können, Safari einmalig Kamera und Mikrofon erlauben. Das stellst du in den iPad-Einstellungen ein.</p>
+        </header>
+        <div class="guide-stage" id="guide-perms-stage">
+          <div class="guide-step is-on" data-guide="perms" data-step="1">
+      <div class="guide-copy">
+        <p class="guide-step-kicker">Schritt 1 von 6</p>
+        <h2>Einstellungen öffnen</h2>
+        <p class="guide-step-text">Auf dem Home-Bildschirm die graue App <b>Einstellungen</b> öffnen (Zahnrad).</p>
+      </div>
+      <figure class="illus"><div class="illus-frame"><div class="homescreen-mock">
+    <div class="set-status light"><span>9:41</span><span>100%</span></div>
+    <div class="hs-grid">
+      <div class="hs-app dim"><span class="hs-ico" style="background:#8e8e93"></span><span>Kamera</span></div><div class="hs-app dim"><span class="hs-ico" style="background:#ffd60a"></span><span>Fotos</span></div><div class="hs-app dim"><span class="hs-ico" style="background:#30d158"></span><span>Karten</span></div><div class="hs-app dim"><span class="hs-ico" style="background:#1c1c1e"></span><span>Uhr</span></div><div class="hs-app dim"><span class="hs-ico" style="background:#ff9f0a"></span><span>Bücher</span></div><div class="hs-app dim"><span class="hs-ico" style="background:#ffd60a"></span><span>Notizen</span></div><div class="hs-app dim"><span class="hs-ico" style="background:#0a84ff"></span><span>Dateien</span></div><div class="hs-app dim"><span class="hs-ico" style="background:#ffd60a"></span><span>Tipps</span></div>
+      <div class="hs-app is-target">
+        <span class="hs-ico hs-settings"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 2.5h2l.4 2.3a6.8 6.8 0 0 1 1.7.7l2.1-1 1.4 1.4-1 2.1c.3.5.5 1.1.7 1.7L21.5 11v2l-2.3.4c-.2.6-.4 1.2-.7 1.7l1 2.1-1.4 1.4-2.1-1a6.8 6.8 0 0 1-1.7.7L13 21.5h-2l-.4-2.3a6.8 6.8 0 0 1-1.7-.7l-2.1 1-1.4-1.4 1-2.1a6.8 6.8 0 0 1-.7-1.7L2.5 13v-2l2.3-.4c.2-.6.4-1.2.7-1.7l-1-2.1 1.4-1.4 2.1 1a6.8 6.8 0 0 1 1.7-.7L11 2.5Zm1 6.3A3.2 3.2 0 1 0 12 15a3.2 3.2 0 0 0 0-6.2Z"/></svg></span>
+        <span>Einstellungen</span>
+        <span class="tap-mark "><span class="tap-ring"></span><span class="tap-num">1</span></span>
+      </div>
+    </div>
+    <div class="hs-dock">
+      <span class="hs-ico" style="background:#0a84ff"></span>
+      <span class="hs-ico" style="background:#30d158"></span>
+      <span class="hs-ico" style="background:#ff9f0a"></span>
+      <span class="hs-ico" style="background:#ff453a"></span>
+    </div>
+  </div></div><figcaption>Beispielansicht</figcaption></figure>
+    </div>
+<div class="guide-step" data-guide="perms" data-step="2">
+      <div class="guide-copy">
+        <p class="guide-step-kicker">Schritt 2 von 6</p>
+        <h2>„Apps“ tippen</h2>
+        <p class="guide-step-text">In der linken Spalte nach unten scrollen und <b>Apps</b> tippen (lila Symbol mit bunten Punkten). Es steht unter „Wallet &amp; Apple Pay“ und über „Entwicklungsteam“.</p>
+      </div>
+      <figure class="illus"><div class="illus-frame"><div class="settings-mock">
+    <div class="set-status"><span>9:41</span><span class="set-status-right">••••  100%</span></div>
+    <div class="set-split">
+      <div class="set-side">
+        <div class="set-side-title">Einstellungen</div>
+        <div class="set-item dim "><span>Suchen</span></div><div class="set-item dim "><span>Mitteilungen</span></div><div class="set-item dim "><span>Töne</span></div><div class="set-item dim "><span>Fokus</span></div><div class="set-item dim "><span>Bildschirmzeit</span></div><div class="set-item dim "><span>Touch ID &amp; Code</span></div><div class="set-item dim "><span>Datenschutz &amp; Sicherheit</span></div><div class="set-item dim "><span>Game Center</span></div><div class="set-item dim "><span>iCloud</span></div><div class="set-item dim "><span>Wallet &amp; Apple Pay</span></div><div class="set-item is-selected is-target"><span class="set-app-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#5e5ce6"/><circle cx="6" cy="6" r="2.1" fill="#ff453a"/><circle cx="12" cy="6" r="2.1" fill="#ff9f0a"/><circle cx="18" cy="6" r="2.1" fill="#30d158"/><circle cx="6" cy="12" r="2.1" fill="#0a84ff"/><circle cx="12" cy="12" r="2.1" fill="#5e5ce6"/><circle cx="18" cy="12" r="2.1" fill="#ff2d55"/><circle cx="6" cy="18" r="2.1" fill="#64d2ff"/><circle cx="12" cy="18" r="2.1" fill="#bf5af2"/><circle cx="18" cy="18" r="2.1" fill="#ffd60a"/></svg></span><span>Apps</span><span class="tap-mark "><span class="tap-ring"></span><span class="tap-num">2</span></span></div><div class="set-item dim "><span>Entwicklungsteam</span></div>
+      </div>
+      <div class="set-pane">
+        <div class="set-pane-bar"><span class="set-back dim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></span><div class="set-pane-title-slot"></div></div>
+        <div class="apps-pane">
+    <h3 class="apps-title">Apps</h3>
+    <div class="apps-letter">R</div>
+    <div class="apps-row dim"><span class="apps-ico ico-grey">＋</span><span>Rechner</span></div>
+    <div class="apps-row dim"><span class="apps-ico ico-grey">◎</span><span>Remote</span></div>
+    <div class="apps-letter">S</div>
+    <div class="apps-row"><span class="apps-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#0a84ff"/><circle cx="12" cy="12" r="8" fill="#e8f3ff"/><path d="M8.2 15.8 10.6 10.2 15.8 8.2 13.4 13.8Z" fill="#0a84ff"/><circle cx="12" cy="12" r="1.3" fill="#fff"/></svg></span><span>Safari</span></div>
+    <div class="apps-row dim"><span class="apps-ico ico-blue">▶︎</span><span>Spiele</span></div>
+    <div class="apps-row dim"><span class="apps-ico ico-red">◉</span><span>Sprachmemos</span></div>
+    <div class="apps-index">A B C D E F G H I J K L M N O P Q R S T U V W X Y Z #</div>
+  </div>
+      </div>
+    </div>
+  </div></div><figcaption>Beispielansicht</figcaption></figure>
+    </div>
+<div class="guide-step" data-guide="perms" data-step="3">
+      <div class="guide-copy">
+        <p class="guide-step-kicker">Schritt 3 von 6</p>
+        <h2>„Safari“ tippen</h2>
+        <p class="guide-step-text">Rechts in der Liste unter dem Buchstaben <b>S</b> auf <b>Safari</b> tippen (blauer Kompass). In der Nähe: Rechner, Remote, Spiele, Sprachmemos.</p>
+      </div>
+      <figure class="illus"><div class="illus-frame"><div class="settings-mock">
+    <div class="set-status"><span>9:41</span><span class="set-status-right">••••  100%</span></div>
+    <div class="set-split">
+      <div class="set-side">
+        <div class="set-side-title">Einstellungen</div>
+        <div class="set-item dim "><span>Suchen</span></div><div class="set-item dim "><span>Mitteilungen</span></div><div class="set-item dim "><span>Töne</span></div><div class="set-item dim "><span>Fokus</span></div><div class="set-item dim "><span>Bildschirmzeit</span></div><div class="set-item dim "><span>Touch ID &amp; Code</span></div><div class="set-item dim "><span>Datenschutz &amp; Sicherheit</span></div><div class="set-item dim "><span>Game Center</span></div><div class="set-item dim "><span>iCloud</span></div><div class="set-item dim "><span>Wallet &amp; Apple Pay</span></div><div class="set-item is-selected "><span class="set-app-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#5e5ce6"/><circle cx="6" cy="6" r="2.1" fill="#ff453a"/><circle cx="12" cy="6" r="2.1" fill="#ff9f0a"/><circle cx="18" cy="6" r="2.1" fill="#30d158"/><circle cx="6" cy="12" r="2.1" fill="#0a84ff"/><circle cx="12" cy="12" r="2.1" fill="#5e5ce6"/><circle cx="18" cy="12" r="2.1" fill="#ff2d55"/><circle cx="6" cy="18" r="2.1" fill="#64d2ff"/><circle cx="12" cy="18" r="2.1" fill="#bf5af2"/><circle cx="18" cy="18" r="2.1" fill="#ffd60a"/></svg></span><span>Apps</span></div><div class="set-item dim "><span>Entwicklungsteam</span></div>
+      </div>
+      <div class="set-pane">
+        <div class="set-pane-bar"><span class="set-back dim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></span><div class="set-pane-title-slot"></div></div>
+        <div class="apps-pane">
+    <h3 class="apps-title">Apps</h3>
+    <div class="apps-letter">R</div>
+    <div class="apps-row dim"><span class="apps-ico ico-grey">＋</span><span>Rechner</span></div>
+    <div class="apps-row dim"><span class="apps-ico ico-grey">◎</span><span>Remote</span></div>
+    <div class="apps-letter">S</div>
+    <div class="apps-row is-target"><span class="apps-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#0a84ff"/><circle cx="12" cy="12" r="8" fill="#e8f3ff"/><path d="M8.2 15.8 10.6 10.2 15.8 8.2 13.4 13.8Z" fill="#0a84ff"/><circle cx="12" cy="12" r="1.3" fill="#fff"/></svg></span><span>Safari</span><span class="tap-mark "><span class="tap-ring"></span><span class="tap-num">3</span></span></div>
+    <div class="apps-row dim"><span class="apps-ico ico-blue">▶︎</span><span>Spiele</span></div>
+    <div class="apps-row dim"><span class="apps-ico ico-red">◉</span><span>Sprachmemos</span></div>
+    <div class="apps-index">A B C D E F G H I J K L M N O P Q R S T U V W X Y Z #</div>
+  </div>
+      </div>
+    </div>
+  </div></div><figcaption>Beispielansicht</figcaption></figure>
+    </div>
+<div class="guide-step" data-guide="perms" data-step="4">
+      <div class="guide-copy">
+        <p class="guide-step-kicker">Schritt 4 von 6</p>
+        <h2>„Kamera“ tippen</h2>
+        <p class="guide-step-text">Auf der Safari-Seite nach unten zu <b>Einstellungen für Websites</b> scrollen und <b>Kamera</b> tippen.</p>
+      </div>
+      <figure class="illus"><div class="illus-frame"><div class="settings-mock">
+    <div class="set-status"><span>9:41</span><span class="set-status-right">••••  100%</span></div>
+    <div class="set-split">
+      <div class="set-side">
+        <div class="set-side-title">Einstellungen</div>
+        <div class="set-item dim "><span>Suchen</span></div><div class="set-item dim "><span>Mitteilungen</span></div><div class="set-item dim "><span>Töne</span></div><div class="set-item dim "><span>Fokus</span></div><div class="set-item dim "><span>Bildschirmzeit</span></div><div class="set-item dim "><span>Touch ID &amp; Code</span></div><div class="set-item dim "><span>Datenschutz &amp; Sicherheit</span></div><div class="set-item dim "><span>Game Center</span></div><div class="set-item dim "><span>iCloud</span></div><div class="set-item dim "><span>Wallet &amp; Apple Pay</span></div><div class="set-item is-selected "><span class="set-app-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#5e5ce6"/><circle cx="6" cy="6" r="2.1" fill="#ff453a"/><circle cx="12" cy="6" r="2.1" fill="#ff9f0a"/><circle cx="18" cy="6" r="2.1" fill="#30d158"/><circle cx="6" cy="12" r="2.1" fill="#0a84ff"/><circle cx="12" cy="12" r="2.1" fill="#5e5ce6"/><circle cx="18" cy="12" r="2.1" fill="#ff2d55"/><circle cx="6" cy="18" r="2.1" fill="#64d2ff"/><circle cx="12" cy="18" r="2.1" fill="#bf5af2"/><circle cx="18" cy="18" r="2.1" fill="#ffd60a"/></svg></span><span>Apps</span></div><div class="set-item dim "><span>Entwicklungsteam</span></div>
+      </div>
+      <div class="set-pane">
+        <div class="set-pane-bar"><span class="set-back dim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></span><div class="set-pane-title-slot"></div></div>
+        <div class="safari-set-pane">
+    <h3 class="apps-title">Safari</h3>
+    <p class="ios-section">Einstellungen für Websites</p>
+    <div class="ios-group">
+      <div class="ios-row"><span>Geräteübergreifend teilen</span><span class="ios-toggle on"></span></div>
+    </div>
+    <div class="ios-group">
+      <div class="ios-row dim"><span>Seitenzoom</span><span class="ios-value">100% <svg class="ios-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></div>
+      <div class="ios-row dim"><span>Desktop-Website anfordern</span><svg class="ios-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
+      <div class="ios-row dim"><span>Reader</span><svg class="ios-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
+      <div class="ios-row is-target"><span>Kamera</span><svg class="ios-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><span class="tap-mark "><span class="tap-ring"></span><span class="tap-num">4</span></span></div>
+      <div class="ios-row dim"><span>Mikrofon</span><svg class="ios-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
+      <div class="ios-row dim"><span>Standort</span><svg class="ios-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
+    </div>
+  </div>
+      </div>
+    </div>
+  </div></div><figcaption>Beispielansicht</figcaption></figure>
+    </div>
+<div class="guide-step" data-guide="perms" data-step="5">
+      <div class="guide-copy">
+        <p class="guide-step-kicker">Schritt 5 von 6</p>
+        <h2>Kamera: „Erlauben“</h2>
+        <p class="guide-step-text">Bei <b>Kamerazugriff auf allen Websites</b> auf <b>Erlauben</b> tippen. Daneben erscheint ein blauer Haken.</p>
+      </div>
+      <figure class="illus"><div class="illus-frame"><div class="settings-mock">
+    <div class="set-status"><span>9:41</span><span class="set-status-right">••••  100%</span></div>
+    <div class="set-split">
+      <div class="set-side">
+        <div class="set-side-title">Einstellungen</div>
+        <div class="set-item dim "><span>Suchen</span></div><div class="set-item dim "><span>Mitteilungen</span></div><div class="set-item dim "><span>Töne</span></div><div class="set-item dim "><span>Fokus</span></div><div class="set-item dim "><span>Bildschirmzeit</span></div><div class="set-item dim "><span>Touch ID &amp; Code</span></div><div class="set-item dim "><span>Datenschutz &amp; Sicherheit</span></div><div class="set-item dim "><span>Game Center</span></div><div class="set-item dim "><span>iCloud</span></div><div class="set-item dim "><span>Wallet &amp; Apple Pay</span></div><div class="set-item is-selected "><span class="set-app-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#5e5ce6"/><circle cx="6" cy="6" r="2.1" fill="#ff453a"/><circle cx="12" cy="6" r="2.1" fill="#ff9f0a"/><circle cx="18" cy="6" r="2.1" fill="#30d158"/><circle cx="6" cy="12" r="2.1" fill="#0a84ff"/><circle cx="12" cy="12" r="2.1" fill="#5e5ce6"/><circle cx="18" cy="12" r="2.1" fill="#ff2d55"/><circle cx="6" cy="18" r="2.1" fill="#64d2ff"/><circle cx="12" cy="18" r="2.1" fill="#bf5af2"/><circle cx="18" cy="18" r="2.1" fill="#ffd60a"/></svg></span><span>Apps</span></div><div class="set-item dim "><span>Entwicklungsteam</span></div>
+      </div>
+      <div class="set-pane">
+        <div class="set-pane-bar"><span class="set-back dim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></span><div class="set-pane-title-slot"></div></div>
+        <div class="safari-set-pane">
+    <h3 class="apps-title">Kamera</h3>
+    <p class="ios-section">Kamerazugriff auf allen Websites</p>
+    <div class="ios-group">
+      <div class="ios-row dim"><span>Fragen</span></div>
+      <div class="ios-row dim"><span>Ablehnen</span></div>
+      <div class="ios-row is-target allow-row"><span>Erlauben</span><span class="ios-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><span class="tap-mark "><span class="tap-ring"></span><span class="tap-num">5</span></span></div>
+    </div>
+  </div>
+      </div>
+    </div>
+  </div></div><figcaption>Beispielansicht</figcaption></figure>
+    </div>
+<div class="guide-step" data-guide="perms" data-step="6">
+      <div class="guide-copy">
+        <p class="guide-step-kicker">Schritt 6 von 6</p>
+        <h2>Mikrofon: „Erlauben“</h2>
+        <p class="guide-step-text">Oben links auf den runden <b>Zurück</b>-Pfeil tippen, dann <b>Mikrofon</b> wählen und ebenfalls <b>Erlauben</b> tippen (<b>Mikrofonzugriff auf allen Websites</b>).</p>
+      </div>
+      <figure class="illus"><div class="illus-frame"><div class="settings-mock">
+    <div class="set-status"><span>9:41</span><span class="set-status-right">••••  100%</span></div>
+    <div class="set-split">
+      <div class="set-side">
+        <div class="set-side-title">Einstellungen</div>
+        <div class="set-item dim "><span>Suchen</span></div><div class="set-item dim "><span>Mitteilungen</span></div><div class="set-item dim "><span>Töne</span></div><div class="set-item dim "><span>Fokus</span></div><div class="set-item dim "><span>Bildschirmzeit</span></div><div class="set-item dim "><span>Touch ID &amp; Code</span></div><div class="set-item dim "><span>Datenschutz &amp; Sicherheit</span></div><div class="set-item dim "><span>Game Center</span></div><div class="set-item dim "><span>iCloud</span></div><div class="set-item dim "><span>Wallet &amp; Apple Pay</span></div><div class="set-item is-selected "><span class="set-app-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#5e5ce6"/><circle cx="6" cy="6" r="2.1" fill="#ff453a"/><circle cx="12" cy="6" r="2.1" fill="#ff9f0a"/><circle cx="18" cy="6" r="2.1" fill="#30d158"/><circle cx="6" cy="12" r="2.1" fill="#0a84ff"/><circle cx="12" cy="12" r="2.1" fill="#5e5ce6"/><circle cx="18" cy="12" r="2.1" fill="#ff2d55"/><circle cx="6" cy="18" r="2.1" fill="#64d2ff"/><circle cx="12" cy="18" r="2.1" fill="#bf5af2"/><circle cx="18" cy="18" r="2.1" fill="#ffd60a"/></svg></span><span>Apps</span></div><div class="set-item dim "><span>Entwicklungsteam</span></div>
+      </div>
+      <div class="set-pane">
+        <div class="set-pane-bar"><span class="set-back dim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></span><div class="set-pane-title-slot"></div></div>
+        <div class="safari-set-pane">
+    <h3 class="apps-title">Mikrofon</h3>
+    <p class="ios-section">Mikrofonzugriff auf allen Websites</p>
+    <div class="ios-group">
+      <div class="ios-row dim"><span>Fragen</span></div>
+      <div class="ios-row dim"><span>Ablehnen</span></div>
+      <div class="ios-row is-target allow-row"><span>Erlauben</span><span class="ios-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><span class="tap-mark "><span class="tap-ring"></span><span class="tap-num">6</span></span></div>
+    </div>
+  </div>
+      </div>
+    </div>
+  </div></div><figcaption>Beispielansicht</figcaption></figure>
+    </div>
+        </div>
+        <footer class="guide-foot">
+          <div class="guide-nav">
+            <button type="button" id="btn-guide-perms-prev" class="pill pill-cream" hidden>Zurück</button>
+            <button type="button" id="btn-guide-perms-next" class="pill pill-green">Weiter</button>
+          </div>
+        </footer>
+      </div>
+    </section>
+    <section id="screen-guide-access" class="screen screen-cream guide-screen" hidden>
+      <div class="guide">
+        <header class="guide-head">
+          <p class="guide-kicker">Für Eltern</p>
+          <h1>Geführter Zugriff</h1>
+          <p class="guide-lead">Damit kleine Finger die App nicht verlassen: den Geführten Zugriff einmal einrichten. Ava und Romy bleiben dann in Ava/Romyfon. Anrufe kommen trotzdem an, weil die App offen bleibt.</p>
+        </header>
+        <div class="guide-stage" id="guide-access-stage">
+          <div class="guide-step is-on" data-guide="access" data-step="1">
+      <div class="guide-copy">
+        <p class="guide-step-kicker">Schritt 1 von 4</p>
+        <h2>„Geführter Zugriff“ suchen</h2>
+        <p class="guide-step-text">Öffne die <b>Einstellungen</b> und tippe oben in der linken Spalte in die Suche. Tippe <b>Geführter Zugriff</b> ein und dann auf das Ergebnis (schwarzes Symbol mit gestricheltem Quadrat und Schloss, darunter „Bedienungshilfen → Geführter Zugriff“). Alternativ: <b>Bedienungshilfen → Geführter Zugriff</b>.</p>
+      </div>
+      <figure class="illus"><div class="illus-frame"><div class="settings-mock">
+    <div class="set-status"><span>9:41</span><span class="set-status-right">••••  100%</span></div>
+    <div class="set-split">
+      <div class="set-side">
+        <div class="set-side-title">Einstellungen</div>
+        <div class="set-search"><span class="search-mag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4" stroke-linecap="round"/></svg></span><span class="search-query">Geführter Zugriff</span></div>
+    <div class="search-result is-target"><span class="ga-app-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#1c1c1e"/><rect x="5.2" y="5.2" width="13.6" height="13.6" rx="2.6" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="2.1 1.7"/><path fill="#fff" d="M12 10.1a1.7 1.7 0 0 0-1.7 1.7v.5h3.4v-.5A1.7 1.7 0 0 0 12 10.1Zm-2.5 2.2V11.8a2.5 2.5 0 0 1 5 0v.5h.5c.5 0 .9.4.9.9v2.4c0 .5-.4.9-.9.9h-6c-.5 0-.9-.4-.9-.9v-2.4c0-.5.4-.9.9-.9h.5Z"/></svg></span><span class="search-result-text"><b>Geführter Zugriff</b><i>Bedienungshilfen → Geführter Zugriff</i></span><span class="tap-mark "><span class="tap-ring"></span><span class="tap-num">1</span></span></div>
+      </div>
+      <div class="set-pane">
+        <div class="set-pane-bar"><span class="set-back dim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></span><div class="set-pane-title-slot"></div></div>
+        <div class="safari-set-pane"><p class="ios-section">Suche</p><p class="search-placeholder">Tippe ein Ergebnis in der linken Spalte an.</p></div>
+      </div>
+    </div>
+  </div></div><figcaption>Beispielansicht</figcaption></figure>
+    </div>
+<div class="guide-step" data-guide="access" data-step="2">
+      <div class="guide-copy">
+        <p class="guide-step-kicker">Schritt 2 von 4</p>
+        <h2>Geführten Zugriff einschalten</h2>
+        <p class="guide-step-text">Auf der Seite <b>Geführter Zugriff</b> den oberen Schalter <b>Geführter Zugriff</b> einschalten, bis er grün ist.</p>
+      </div>
+      <figure class="illus"><div class="illus-frame"><div class="settings-mock">
+    <div class="set-status"><span>9:41</span><span class="set-status-right">••••  100%</span></div>
+    <div class="set-split">
+      <div class="set-side">
+        <div class="set-side-title">Einstellungen</div>
+        <div class="set-search"><span class="search-mag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4" stroke-linecap="round"/></svg></span><span class="search-query">Geführter Zugriff</span></div>
+    <div class="search-result is-selected"><span class="ga-app-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#1c1c1e"/><rect x="5.2" y="5.2" width="13.6" height="13.6" rx="2.6" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="2.1 1.7"/><path fill="#fff" d="M12 10.1a1.7 1.7 0 0 0-1.7 1.7v.5h3.4v-.5A1.7 1.7 0 0 0 12 10.1Zm-2.5 2.2V11.8a2.5 2.5 0 0 1 5 0v.5h.5c.5 0 .9.4.9.9v2.4c0 .5-.4.9-.9.9h-6c-.5 0-.9-.4-.9-.9v-2.4c0-.5.4-.9.9-.9h.5Z"/></svg></span><span class="search-result-text"><b>Geführter Zugriff</b><i>Bedienungshilfen → Geführter Zugriff</i></span></div>
+      </div>
+      <div class="set-pane">
+        <div class="set-pane-bar"><span class="set-back dim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></span><div class="set-pane-title-slot"></div></div>
+        <div class="safari-set-pane">
+    <h3 class="apps-title">Geführter Zugriff</h3>
+    <div class="ios-group"><div class="ios-row is-target"><span>Geführter Zugriff</span><span class="ios-toggle on"></span><span class="tap-mark "><span class="tap-ring"></span><span class="tap-num">2</span></span></div></div>
+    <p class="ios-foot">Mit dem geführten Zugriff ist auf dem iPad jeweils nur eine App aktiviert, und festgelegte Bereiche des Bildschirms reagieren nicht auf Berührungen. Starte diesen Modus, indem du in der gewünschten App dreimal auf die obere Taste drückst.</p>
+    <div class="ios-group">
+      <div class="ios-row dim"><span>Codeeinstellungen</span><svg class="ios-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
+      <div class="ios-row dim"><span>Zeitlimits</span><svg class="ios-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
+      <div class="ios-row dim"><span>Kurzbefehl</span><span class="ios-toggle"></span></div>
+      <div class="ios-row dim"><span>Display autom. sperren</span><span class="ios-value">Standard <svg class="ios-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></div>
+    </div>
+  </div>
+      </div>
+    </div>
+  </div></div><figcaption>Beispielansicht</figcaption></figure>
+    </div>
+<div class="guide-step" data-guide="access" data-step="3">
+      <div class="guide-copy">
+        <p class="guide-step-kicker">Schritt 3 von 4</p>
+        <h2>Einen Code festlegen</h2>
+        <p class="guide-step-text">Tippe auf <b>Codeeinstellungen</b> und lege einen <b>Code für geführten Zugriff</b> fest, den nur Erwachsene kennen. Wenn das iPad es anbietet, kannst du auch Face ID oder Touch ID zum Beenden verwenden.</p>
+      </div>
+      <figure class="illus"><div class="illus-frame"><div class="settings-mock">
+    <div class="set-status"><span>9:41</span><span class="set-status-right">••••  100%</span></div>
+    <div class="set-split">
+      <div class="set-side">
+        <div class="set-side-title">Einstellungen</div>
+        <div class="set-search"><span class="search-mag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4" stroke-linecap="round"/></svg></span><span class="search-query">Geführter Zugriff</span></div>
+    <div class="search-result is-selected"><span class="ga-app-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#1c1c1e"/><rect x="5.2" y="5.2" width="13.6" height="13.6" rx="2.6" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="2.1 1.7"/><path fill="#fff" d="M12 10.1a1.7 1.7 0 0 0-1.7 1.7v.5h3.4v-.5A1.7 1.7 0 0 0 12 10.1Zm-2.5 2.2V11.8a2.5 2.5 0 0 1 5 0v.5h.5c.5 0 .9.4.9.9v2.4c0 .5-.4.9-.9.9h-6c-.5 0-.9-.4-.9-.9v-2.4c0-.5.4-.9.9-.9h.5Z"/></svg></span><span class="search-result-text"><b>Geführter Zugriff</b><i>Bedienungshilfen → Geführter Zugriff</i></span></div>
+      </div>
+      <div class="set-pane">
+        <div class="set-pane-bar"><span class="set-back dim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></span><div class="set-pane-title-slot"></div></div>
+        <div class="safari-set-pane">
+    <h3 class="apps-title">Geführter Zugriff</h3>
+    <div class="ios-group"><div class="ios-row"><span>Geführter Zugriff</span><span class="ios-toggle on"></span></div></div>
+    <p class="ios-foot">Mit dem geführten Zugriff ist auf dem iPad jeweils nur eine App aktiviert, und festgelegte Bereiche des Bildschirms reagieren nicht auf Berührungen. Starte diesen Modus, indem du in der gewünschten App dreimal auf die obere Taste drückst.</p>
+    <div class="ios-group">
+      <div class="ios-row is-target"><span>Codeeinstellungen</span><svg class="ios-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><span class="tap-mark "><span class="tap-ring"></span><span class="tap-num">3</span></span></div>
+      <div class="ios-row dim"><span>Zeitlimits</span><svg class="ios-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
+      <div class="ios-row dim"><span>Kurzbefehl</span><span class="ios-toggle"></span></div>
+      <div class="ios-row dim"><span>Display autom. sperren</span><span class="ios-value">Standard <svg class="ios-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></div>
+    </div>
+  </div>
+      </div>
+    </div>
+  </div></div><figcaption>Beispielansicht</figcaption></figure>
+    </div>
+<div class="guide-step" data-guide="access" data-step="4">
+      <div class="guide-copy">
+        <p class="guide-step-kicker">Schritt 4 von 4</p>
+        <h2>Starten und beenden</h2>
+        <p class="guide-step-text">Öffne Ava/Romyfon und drücke schnell <b>dreimal auf die obere Taste</b>. Tippe dann oben rechts auf <b>Starten</b>. Zum Beenden: wieder dreimal die obere Taste, den Code eingeben und <b>Beenden</b> tippen. Eingehende Anrufe kommen währenddessen weiter an, weil die App offen bleibt.</p>
+      </div>
+      <figure class="illus"><div class="illus-frame"><div class="ipad-wrap">
+    <div class="ipad-outline">
+      <span class="ipad-top-btn is-target"><span class="tap-mark "><span class="tap-ring"></span><span class="tap-num">4</span></span><span class="ipad-times">3×</span></span>
+      <div class="ipad-screen">
+        <div class="ga-banner"><span>Geführter Zugriff</span><span class="ga-start is-target">Starten<span class="tap-mark"><span class="tap-ring"></span></span></span></div>
+        <div class="ga-app">
+          <p class="ga-hello">Hallo Ava</p>
+          <div class="ga-tiles"><span></span><span></span><span></span></div>
+        </div>
+      </div>
+    </div>
+    <p class="ga-end-note">Beenden: obere Taste wieder 3× drücken, den Code eingeben und <b>Beenden</b> tippen.</p>
+  </div></div><figcaption>Beispielansicht</figcaption></figure>
+    </div>
+        </div>
+        <footer class="guide-foot">
+          <div class="guide-nav">
+            <button type="button" id="btn-guide-access-prev" class="pill pill-cream" hidden>Zurück</button>
+            <button type="button" id="btn-guide-access-next" class="pill pill-green">Weiter</button>
+          </div>
+        </footer>
+      </div>
     </section>
 
     <section id="screen-code" class="screen screen-cream" hidden>
@@ -144,7 +569,7 @@
     <div id="settings-sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
       <div class="sheet-card">
         <h2 id="settings-title">Einstellungen</h2>
-        <p id="sheet-meta" class="sheet-meta">Ava/Romyfon V1.24</p>
+        <p id="sheet-meta" class="sheet-meta">Ava/Romyfon V1.25</p>
         <ul class="status-list">
           <li><span>Verbindung</span><b id="st-conn">–</b></li>
           <li><span id="st-other-label">Anderes iPad</span><b id="st-other">–</b></li>

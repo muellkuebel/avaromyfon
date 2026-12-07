@@ -1,6 +1,6 @@
-// Ava/Romyfon V1.24 Service Worker – generiert von scripts/build.mjs
-const VERSION = "V1.24";
-const CACHE = "avaromyfon-v1.24";
+// Ava/Romyfon V1.25 Service Worker – generiert von scripts/build.mjs
+const VERSION = "V1.25";
+const CACHE = "avaromyfon-v1.25";
 const MEDIA_PREFIX = "avaromyfon-media-";
 const SHELL = [
   "./",
