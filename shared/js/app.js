@@ -1,4 +1,4 @@
-// Ava/Romyfon V1.23 – eine App für beide iPads. Wer man ist (ava/romy),
+// Ava/Romyfon V1.24 – eine App für beide iPads. Wer man ist (ava/romy),
 // wird beim Einrichten gewählt („Wer bist du?“) und gespeichert (config.js).
 //
 // Bedienung (Kleinkind, ~2 Jahre): Übersicht mit Telefon, Malen und Zuordnen.

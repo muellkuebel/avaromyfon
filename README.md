@@ -1,4 +1,4 @@
-# Ava/Romyfon V1.23
+# Ava/Romyfon V1.24
 
 Eine App für Avas und Romys iPad. Beim ersten Start: Familien-Code eingeben, dann „Wer bist du?“ –
 Ava oder Romy antippen. Danach kommt die Übersicht mit Telefon, Malen und Zuordnen.

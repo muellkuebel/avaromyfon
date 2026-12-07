@@ -551,14 +551,14 @@ html.is-standalone .statusbar-fill { display: block; }
 .pick-name { font-size: clamp(30px, 4.4vmin, 46px); font-weight: 900; }
 .pick-cancel { min-width: 220px; }
 
-/* ---- V1.23 Übersicht + schwebender Zurück-Knopf + App-Rahmen -------------- */
+/* ---- V1.24 Übersicht (Himmelblau) + schwebender Zurück-Knopf + App-Rahmen ----- */
 #screen-hub {
   display: flex;
   flex-direction: column;
   background:
-    radial-gradient(ellipse at 20% 0%, #fff6e8 0%, transparent 50%),
-    radial-gradient(ellipse at 100% 20%, #ffe8c8 0%, transparent 46%),
-    linear-gradient(180deg, #fbf3e6 0%, #f0e0c8 100%);
+    radial-gradient(ellipse at 20% 0%, #ffffff 0%, transparent 42%),
+    radial-gradient(ellipse at 85% 10%, #d6eeff 0%, transparent 40%),
+    linear-gradient(180deg, #eaf6ff 0%, #c5e3fb 48%, #9ec9ee 100%);
   color: var(--ink);
   padding: calc(18px + var(--bar-h)) calc(28px + var(--safe-r)) calc(28px + var(--safe-b) + var(--ios-gap)) calc(28px + var(--safe-l));
   gap: 22px;
