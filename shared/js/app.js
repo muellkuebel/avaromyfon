@@ -1,4 +1,4 @@
-// Ava/Romyfon V1.21 – eine App für beide iPads. Wer man ist (ava/romy),
+// Ava/Romyfon V1.22 – eine App für beide iPads. Wer man ist (ava/romy),
 // wird beim Einrichten gewählt („Wer bist du?“) und gespeichert (config.js).
 //
 // Bedienung (Kleinkind, ~2 Jahre): Übersicht mit Telefon, Malen und Zuordnen.
@@ -11,7 +11,7 @@
 // entsperrter AudioContext + Keep-Alive, „Tippen zum Annehmen“, Kamera-Prime
 // beim ersten Tippen, Bildschirm-Wachhalten, randloses Layout (100dvh,
 // viewport-fit=cover, --ios-gap, Neu-Layout beim Drehen).
-import { SIDE, VERSION, APP_NAME, NAMES, STORAGE_CODE, normalizeCode, getDeviceId, setIdentity } from "./config.js";
+import { SIDE, VERSION, APP_NAME, NAMES, STORAGE_CODE, normalizeCode, getDeviceId, setIdentity, hydrateIdentity } from "./config.js";
 import {
   auth,
   loadConfig,
@@ -62,6 +62,7 @@ const ui = {
   tilePhone: $("tile-phone"),
   tilePhoneImg: $("tile-phone-img"),
   tilePhoneLabel: $("tile-phone-label"),
+  tilePhoneBadge: $("tile-phone-badge"),
   tileMalen: $("tile-malen"),
   tileZuordnen: $("tile-zuordnen"),
   btnHome: $("btn-home"),
@@ -158,7 +159,6 @@ function applyIdentityTexts() {
   ui.sheetMeta.textContent = `${APP_NAME} ${VERSION} · ${ME_NAME}s iPad · ruft ${OTHER_NAME} an`;
   ui.stOtherLabel.textContent = `${OTHER_NAME}s iPad`;
   if (ui.hubHello) ui.hubHello.textContent = ME_NAME ? `Hallo ${ME_NAME}` : "Hallo";
-  if (ui.hotspot) ui.hotspot.setAttribute("aria-label", (ME_NAME ? `Hallo ${ME_NAME}` : "Hallo") + ". Drei Sekunden halten öffnet die Einstellungen.");
   if (ui.tilePhoneLabel) ui.tilePhoneLabel.textContent = OTHER_NAME ? `${OTHER_NAME} anrufen` : "Telefon";
   if (ui.tilePhone) ui.tilePhone.setAttribute("aria-label", OTHER_NAME ? `${OTHER_NAME} anrufen` : "Telefon");
 }
@@ -307,6 +307,61 @@ function updateHubTile() {
   if (img.getAttribute("src") !== url) img.src = url;
   const focus = state.photoMeta[orient]?.focus;
   if (focus) img.style.objectPosition = `${focus.x * 100}% ${focus.y * 100}%`;
+  const otherAsleep = !!(SIDE.other && state.sleep[SIDE.other]);
+  if (ui.tilePhone) {
+    ui.tilePhone.classList.toggle("is-other-sleeping", otherAsleep);
+    const label = otherAsleep
+      ? (OTHER_NAME ? `${OTHER_NAME} schläft` : "schläft")
+      : (OTHER_NAME ? `${OTHER_NAME} anrufen` : "Telefon");
+    if (ui.tilePhoneLabel) ui.tilePhoneLabel.textContent = label;
+    ui.tilePhone.setAttribute("aria-label", label);
+  }
+  placeTileBadge();
+}
+
+function tileFaceInArt(artW, artH) {
+  const orient = state.orient || (viewSize().w >= viewSize().h ? "landscape" : "portrait");
+  const meta = state.photoMeta[orient];
+  const fb = meta?.faceBox;
+  if (!fb || !meta.w || !meta.h || !artW || !artH) return null;
+  const s = Math.max(artW / meta.w, artH / meta.h);
+  const dw = meta.w * s, dh = meta.h * s;
+  const fx = meta.focus?.x ?? 0.5, fy = meta.focus?.y ?? 0.45;
+  const left = fx * (artW - dw);
+  const top = fy * (artH - dh);
+  return {
+    l: left + fb.x0 * dw,
+    t: top + fb.y0 * dh,
+    r: left + fb.x1 * dw,
+    b: top + fb.y1 * dh,
+  };
+}
+
+function placeTileBadge() {
+  const badge = ui.tilePhoneBadge;
+  const art = ui.tilePhoneImg?.closest(".tile-art") || badge?.parentElement;
+  if (!badge || !art) return;
+  const artW = art.clientWidth, artH = art.clientHeight;
+  if (!artW || !artH) return;
+  const size = badge.offsetWidth || 72;
+  const pad = Math.max(10, Math.round(size * 0.14));
+  const face = tileFaceInArt(artW, artH);
+  const step = Math.max(8, Math.round(size * 0.2));
+  const candidates = [];
+  for (let y = pad; y <= artH - pad - size; y += step) candidates.push({ x: artW - pad - size, y });
+  for (let x = artW - pad - size; x >= pad; x -= step) candidates.push({ x, y: pad });
+  candidates.push({ x: artW - pad - size, y: Math.max(pad, artH - pad - size) });
+  candidates.push({ x: pad, y: pad });
+  const gap = 10;
+  const hits = (p) => {
+    if (!face) return false;
+    return p.x < face.r + gap && p.x + size > face.l - gap && p.y < face.b + gap && p.y + size > face.t - gap;
+  };
+  const pos = candidates.find((p) => p.x >= 0 && p.y >= 0 && p.x + size <= artW + 0.5 && p.y + size <= artH + 0.5 && !hits(p))
+    || { x: artW - pad - size, y: pad };
+  badge.style.left = `${Math.round(pos.x)}px`;
+  badge.style.top = `${Math.round(pos.y)}px`;
+  badge.style.right = "auto";
 }
 
 // ---------------------------------------------------------------------------
@@ -591,7 +646,7 @@ async function afterAuth(cfg, code) {
   localStorage.setItem(STORAGE_CODE, state.code);
   if (!SIDE.me) {
     // V1.10: erst wählen, wer man ist (danach Neuladen mit dieser Person).
-    await showPicker(false);
+    await showPicker();
     return;
   }
   applySleep(cfg.sleep);
@@ -654,7 +709,7 @@ ui.codeForm.addEventListener("submit", async (ev) => {
 // ---------------------------------------------------------------------------
 // V1.10: „Wer bist du?“ – Auswahl Ava/Romy (Fotos erst nach gültigem Code)
 
-async function showPicker(canCancel) {
+async function showPicker() {
   const webpOk = document.createElement("canvas").toDataURL("image/webp").startsWith("data:image/webp");
   for (const side of ["ava", "romy"]) {
     const v = state.config?.sides?.[side]?.photos?.portrait;
@@ -669,21 +724,19 @@ async function showPicker(canCancel) {
     }
   }
   for (const c of ui.pickCards) c.classList.toggle("is-current", c.dataset.pick === SIDE.me);
-  show(ui.btnPickCancel, !!canCancel);
+  if (ui.btnPickCancel) show(ui.btnPickCancel, false);
   showScreen("pick");
   await Promise.all(Object.values(ui.pickImgs).map((img) => img.decode?.().catch(() => {})));
 }
 
 function choose(side) {
   if (side !== "ava" && side !== "romy") return;
-  if (side === SIDE.me) {
-    goHub();
+  // V1.22: die Wahl ist endgültig. Ist sie schon gesetzt, nicht nochmal ändern.
+  if (SIDE.me) {
+    if (state.config) goHub();
     return;
   }
-  if (state.inCall || state.pending) hangup(false);
   setIdentity(side);
-  // Neu laden: Seite, Signalisierung und Push-Anmeldung (per Gerät) laufen
-  // dann mit der neuen Person; der Worker ersetzt die alte Zuordnung.
   try { state.signaling.close(); } catch { /* ignore */ }
   location.reload();
 }
@@ -694,12 +747,7 @@ for (const card of ui.pickCards) {
     choose(card.dataset.pick);
   });
 }
-ui.btnPickCancel.addEventListener("click", () => goHub());
-ui.btnIdentity.addEventListener("click", () => {
-  show(ui.sheet, false);
-  if (state.config) showPicker(!!SIDE.me).catch(() => {});
-});
-
+if (ui.btnPickCancel) ui.btnPickCancel.addEventListener("click", () => { if (SIDE.me) goHub(); });
 // V1.20 Übersicht
 ui.tilePhone.addEventListener("click", () => { unlockAudio(true); showScreen("home"); });
 ui.tileMalen.addEventListener("click", () => { unlockAudio(true); showScreen("malen"); });
@@ -1120,6 +1168,7 @@ function applySleep(sleep) {
   }
   syncWakeLock();
   if (!ui.sheet.hidden) paintSettings();
+  updateHubTile();
 }
 
 ui.btnSleep.addEventListener("click", (ev) => {
@@ -1217,7 +1266,7 @@ ui.btnPushTest.addEventListener("click", async () => {
 });
 
 // ---------------------------------------------------------------------------
-// Versteckte Einstellungen: oben links 3 s gedrückt halten
+// Versteckte Einstellungen: am unteren Rand der Übersicht 3 s halten
 
 const HOLD_MS = 3000;
 let holdTimer = null;
@@ -1249,8 +1298,6 @@ function paintSettings() {
   show(ui.btnNotify, supported && Notification.permission === "default");
   show(ui.btnPushTest, pushState.subscribed);
   show(ui.installHint, !isStandalone());
-  ui.btnIdentity.textContent = SIDE.me ? `Person wechseln (jetzt: ${ME_NAME})` : "Person wählen";
-  show(ui.btnIdentity, !!state.config);
   ui.btnReset.textContent = "Code neu eingeben";
   delete ui.btnReset.dataset.armed;
   show(ui.btnReset, !!state.config);
@@ -1329,7 +1376,13 @@ if ("serviceWorker" in navigator) {
 
 bindAudioUnlock();
 updateViewportFix();
-tryStoredCode();
+hydrateIdentity().then((h) => {
+  if (h.restored && !SIDE.me) {
+    location.reload();
+    return;
+  }
+  tryStoredCode();
+});
 
 // Test-Hooks (nur lesend bzw. für E2E)
 window.__avaromyTest = {
@@ -1372,6 +1425,21 @@ window.__avaromyTest = {
   frameLoaded: (name) => ui.frames[name]?.dataset.loaded === "1",
   openSettings: () => openSettings(),
   settingsOpen: () => !ui.sheet.hidden,
+  tileBadge: () => {
+    const badge = ui.tilePhoneBadge;
+    const art = ui.tilePhoneImg?.closest(".tile-art") || badge?.parentElement;
+    if (!badge || !art) return null;
+    const a = art.getBoundingClientRect();
+    const b = badge.getBoundingClientRect();
+    const face = tileFaceInArt(art.clientWidth, art.clientHeight);
+    return {
+      mode: ui.tilePhone?.classList.contains("is-other-sleeping") ? "moon" : "phone",
+      label: ui.tilePhoneLabel?.textContent || "",
+      badge: { l: b.left - a.left, t: b.top - a.top, r: b.right - a.left, b: b.bottom - a.top, w: b.width, h: b.height },
+      art: { w: a.width, h: a.height },
+      face,
+    };
+  },
   pauseSignaling: () => state.signaling.pause(),
   resumeSignaling: () => state.signaling.resume(),
   coverPlacement,
