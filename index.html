@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <!-- Ava/Romyfon V1.20 · eine App für Avas und Romys iPad. Generiert von scripts/build.mjs. -->
+  <!-- Ava/Romyfon V1.21 · eine App für Avas und Romys iPad. Generiert von scripts/build.mjs. -->
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -59,14 +59,10 @@
     </section>
 
 
-    <!-- V1.20 Übersicht: drei große Kacheln. Einstellungen: Titel 3 s halten. -->
+    <!-- V1.21 Übersicht: Begrüßung groß; Einstellungen: „Hallo …“ 3 s halten. -->
     <section id="screen-hub" class="screen screen-cream" hidden>
-      <div id="hub-settings-hotspot" class="hub-head" role="button" tabindex="0" aria-label="Ava/Romyfon. Drei Sekunden halten öffnet die Einstellungen.">
-        <img class="hub-logo" src="./icons/icon-192.png" alt="" draggable="false">
-        <div class="hub-titles">
-          <h1 class="hub-title">Ava/Romyfon</h1>
-          <p id="hub-hello" class="hub-hello"></p>
-        </div>
+      <div id="hub-settings-hotspot" class="hub-head" role="button" tabindex="0" aria-label="Hallo. Drei Sekunden halten öffnet die Einstellungen.">
+        <h1 id="hub-hello" class="hub-title">Hallo</h1>
       </div>
       <div class="hub-grid">
         <button type="button" id="tile-phone" class="hub-tile tile-phone" aria-label="Telefon">
@@ -74,11 +70,11 @@
           <span class="tile-label" id="tile-phone-label">Telefon</span>
         </button>
         <button type="button" id="tile-malen" class="hub-tile tile-malen" aria-label="Malen">
-          <span class="tile-art"><img src="./apps/malen/icons/icon-192.png" alt="" draggable="false"></span>
+          <span class="tile-art"><img src="./apps/malen/icons/icon-512.png" alt="" draggable="false"></span>
           <span class="tile-label">Malen</span>
         </button>
         <button type="button" id="tile-zuordnen" class="hub-tile tile-zuordnen" aria-label="Zuordnen">
-          <span class="tile-art"><img src="./apps/zuordnen/icons/icon-192.png" alt="" draggable="false"></span>
+          <span class="tile-art"><img src="./apps/zuordnen/icons/icon-512.png" alt="" draggable="false"></span>
           <span class="tile-label">Zuordnen</span>
         </button>
       </div>
@@ -143,13 +139,13 @@
     <div id="settings-sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
       <div class="sheet-card">
         <h2 id="settings-title">Einstellungen</h2>
-        <p id="sheet-meta" class="sheet-meta">Ava/Romyfon V1.20</p>
+        <p id="sheet-meta" class="sheet-meta">Ava/Romyfon V1.21</p>
         <ul class="status-list">
           <li><span>Verbindung</span><b id="st-conn">–</b></li>
           <li><span id="st-other-label">Anderes iPad</span><b id="st-other">–</b></li>
           <li><span>Mitteilungen</span><b id="st-push">–</b></li>
         </ul>
-        <p id="install-hint" class="hint" hidden>Für Mitteilungen Ava/Romyfon in Safari über <b>Teilen → Zum Home-Bildschirm</b> hinzufügen und von dort öffnen. Einstellungen: in der Übersicht den Namen 3 Sekunden gedrückt halten.</p>
+        <p id="install-hint" class="hint" hidden>Für Mitteilungen Ava/Romyfon in Safari über <b>Teilen → Zum Home-Bildschirm</b> hinzufügen und von dort öffnen. Einstellungen: in der Übersicht „Hallo …“ 3 Sekunden gedrückt halten.</p>
         <div class="sheet-actions">
           <button type="button" id="btn-notify" class="pill pill-green" hidden>Mitteilungen erlauben</button>
           <button type="button" id="btn-push-test" class="pill pill-ink" hidden>Test-Mitteilung senden</button>

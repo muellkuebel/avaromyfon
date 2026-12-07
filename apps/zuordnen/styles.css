@@ -1050,3 +1050,13 @@ body {
 #board.room-board {
   background: linear-gradient(180deg, #FFF9F0 0%, #F5E6C8 100%);
 }
+
+
+/* Ava/Romyfon-Shell: schwebender Haus-Knopf oben links darf „Zurück“ nicht überdecken. */
+@media (orientation: portrait) {
+  html.avaromy-embedded .play-bar {
+    margin-left: 2.2cm;
+    width: auto;
+    align-self: stretch;
+  }
+}

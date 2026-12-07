@@ -1,4 +1,4 @@
-// Ava/Romyfon V1.20 – eine App für beide iPads. Wer man ist (ava/romy),
+// Ava/Romyfon V1.21 – eine App für beide iPads. Wer man ist (ava/romy),
 // wird beim Einrichten gewählt („Wer bist du?“) und gespeichert (config.js).
 //
 // Bedienung (Kleinkind, ~2 Jahre): Übersicht mit Telefon, Malen und Zuordnen.
@@ -157,7 +157,8 @@ function applyIdentityTexts() {
   ui.screens.incoming.setAttribute("aria-label", `${OTHER_NAME} ruft an. Tippen zum Annehmen.`);
   ui.sheetMeta.textContent = `${APP_NAME} ${VERSION} · ${ME_NAME}s iPad · ruft ${OTHER_NAME} an`;
   ui.stOtherLabel.textContent = `${OTHER_NAME}s iPad`;
-  if (ui.hubHello) ui.hubHello.textContent = ME_NAME ? `Hallo, ${ME_NAME}` : "";
+  if (ui.hubHello) ui.hubHello.textContent = ME_NAME ? `Hallo ${ME_NAME}` : "Hallo";
+  if (ui.hotspot) ui.hotspot.setAttribute("aria-label", (ME_NAME ? `Hallo ${ME_NAME}` : "Hallo") + ". Drei Sekunden halten öffnet die Einstellungen.");
   if (ui.tilePhoneLabel) ui.tilePhoneLabel.textContent = OTHER_NAME ? `${OTHER_NAME} anrufen` : "Telefon";
   if (ui.tilePhone) ui.tilePhone.setAttribute("aria-label", OTHER_NAME ? `${OTHER_NAME} anrufen` : "Telefon");
 }
