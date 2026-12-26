@@ -246,6 +246,46 @@ export async function unlockAudio(fromGesture = false) {
   return unlocked || ringFilePlaying || keepAliveRunning();
 }
 
+// V1.26: fallback playback of the remote call audio through the shared
+// AudioContext (unlocked by earlier taps). Used when iPadOS refuses to start
+// the unmuted remote <video> (Safari 27 regression, WebKit bug 328988).
+let remoteSource = null;
+let remoteSourceStream = null;
+
+export function startRemoteAudioFallback(stream) {
+  try {
+    if (!stream || !stream.getAudioTracks().length) return false;
+    const c = getCtx();
+    if (!c) return false;
+    if (c.state !== "running") {
+      try { c.resume()?.catch?.(() => {}); } catch { /* ignore */ }
+    }
+    if (remoteSource && remoteSourceStream === stream) return c.state === "running";
+    stopRemoteAudioFallback();
+    remoteSource = c.createMediaStreamSource(stream);
+    remoteSource.connect(c.destination);
+    remoteSourceStream = stream;
+    note("remote-audio-fallback-on");
+    return true;
+  } catch {
+    stopRemoteAudioFallback();
+    return false;
+  }
+}
+
+export function stopRemoteAudioFallback() {
+  if (remoteSource) {
+    try { remoteSource.disconnect(); } catch { /* ignore */ }
+    note("remote-audio-fallback-off");
+  }
+  remoteSource = null;
+  remoteSourceStream = null;
+}
+
+export function remoteAudioFallbackActive() {
+  return !!remoteSource;
+}
+
 export function isAudioUnlocked() {
   return !!(ctx && ctx.state === "running") || ringFilePlaying || keepAliveRunning();
 }

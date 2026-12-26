@@ -100,7 +100,11 @@ export async function getLocalStream() {
   return stream;
 }
 
-export function createPeer(iceServers, localStream, { onIce, onTrack, onState }) {
+// V1.26: ICE "connected"/"completed" counts as connected only after this delay,
+// and only if connectionState still has not become "connected" (see below).
+export const ICE_CONNECTED_FALLBACK_MS = 1500;
+
+export function createPeer(iceServers, localStream, { onIce, onTrack, onState, onIceConnected }) {
   const pc = new RTCPeerConnection({ iceServers });
   if (localStream) {
     for (const t of localStream.getTracks()) pc.addTrack(t, localStream);
@@ -110,13 +114,83 @@ export function createPeer(iceServers, localStream, { onIce, onTrack, onState })
     if (e.candidate && onIce) onIce(e.candidate);
   };
   pc.ontrack = (e) => {
-    if (onTrack) onTrack(e.streams[0] || new MediaStream([e.track]));
+    // V1.26: also hand over the track itself, so the app can collect audio and
+    // video into ONE remote stream (Safari may deliver them in separate events
+    // with separate streams) and retry playback on track "unmute".
+    if (onTrack) onTrack(e.streams[0] || new MediaStream([e.track]), e.track);
   };
+  // V1.26: some WebKit versions report ICE "connected"/"completed" while
+  // connectionState lags behind. connectionState "connected" is reported at
+  // once, as before. ICE "connected"/"completed" is only a fallback: it is
+  // reported as connected after ICE_CONNECTED_FALLBACK_MS if connectionState
+  // still has not caught up (Chromium can report ICE "connected" very early,
+  // which would otherwise hide "Verbinden …" too soon). Meanwhile
+  // onIceConnected lets the app retry remote playback right away.
+  // Failure states still come from connectionState, as before.
+  let iceFallbackTimer = null;
+  const iceUp = () => pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed";
   pc.onconnectionstatechange = () => {
-    if (onState) onState(pc.connectionState);
+    if (!onState) return;
+    if (pc.connectionState === "connected") {
+      clearTimeout(iceFallbackTimer);
+      iceFallbackTimer = null;
+    }
+    onState(pc.connectionState);
   };
+  pc.oniceconnectionstatechange = () => {
+    if (!iceUp()) return;
+    if (onIceConnected) onIceConnected();
+    if (!onState || pc.connectionState === "connected" || iceFallbackTimer) return;
+    iceFallbackTimer = setTimeout(() => {
+      iceFallbackTimer = null;
+      if (pc.connectionState === "closed" || pc.connectionState === "connected") return;
+      if (pc.connectionState === "failed" || pc.connectionState === "disconnected") return;
+      if (iceUp()) onState("connected");
+    }, ICE_CONNECTED_FALLBACK_MS);
+  };
+  pc._clearIceFallback = () => {
+    clearTimeout(iceFallbackTimer);
+    iceFallbackTimer = null;
+  };
+  preferCompatibleVideoCodecs(pc);
   pc._pendingIce = pending;
   return pc;
+}
+
+// V1.26: prefer H.264, then VP8, for the video we send/receive. Older iPads
+// (iPad mini 4, A8) decode H.264 in hardware; newer ones may otherwise pick
+// VP9/AV1. Only reorders codecs, never removes any. Errors are ignored.
+export function preferCompatibleVideoCodecs(pc) {
+  try {
+    if (typeof RTCRtpSender === "undefined" || typeof RTCRtpSender.getCapabilities !== "function") return false;
+    if (typeof RTCRtpTransceiver === "undefined" || !RTCRtpTransceiver.prototype?.setCodecPreferences) return false;
+    const caps = RTCRtpSender.getCapabilities("video");
+    if (!caps || !Array.isArray(caps.codecs) || !caps.codecs.length) return false;
+    const rank = (c) => {
+      const m = String(c.mimeType || "").toLowerCase();
+      if (m === "video/h264") return 0;
+      if (m === "video/vp8") return 1;
+      return 2;
+    };
+    const sorted = caps.codecs
+      .map((c, i) => ({ c, i }))
+      .sort((a, b) => rank(a.c) - rank(b.c) || a.i - b.i)
+      .map((x) => x.c);
+    let applied = false;
+    for (const t of pc.getTransceivers()) {
+      const kind = t.sender?.track?.kind || t.receiver?.track?.kind;
+      if (kind !== "video" || typeof t.setCodecPreferences !== "function") continue;
+      try {
+        t.setCodecPreferences(sorted);
+        applied = true;
+      } catch {
+        /* keep default order */
+      }
+    }
+    return applied;
+  } catch {
+    return false;
+  }
 }
 
 export async function addIce(pc, candidate) {
@@ -155,6 +229,8 @@ export function closePeer(pc) {
   try {
     pc.onicecandidate = null;
     pc.ontrack = null;
+    pc.oniceconnectionstatechange = null;
+    pc._clearIceFallback?.();
     pc.close();
   } catch {
     /* ignore */

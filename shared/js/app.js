@@ -1,4 +1,4 @@
-// Ava/Romyfon V1.25 – eine App für beide iPads. Wer man ist (ava/romy),
+// Ava/Romyfon V1.26 – eine App für beide iPads. Wer man ist (ava/romy),
 // wird beim Einrichten gewählt („Wer bist du?“) und gespeichert (config.js).
 //
 // Bedienung (Kleinkind, ~2 Jahre): Übersicht mit Telefon, Malen und Zuordnen.
@@ -44,6 +44,8 @@ import {
   setCallActive,
   audioDebug,
   audioContextState,
+  startRemoteAudioFallback,
+  stopRemoteAudioFallback,
 } from "./audio.js";
 
 const $ = (id) => document.getElementById(id);
@@ -1018,6 +1020,7 @@ function onPhotoTap() {
   // Kamera/Mikro direkt im Tipp anfragen (iOS), Ton entsperren.
   primeMediaPermission("tap");
   unlockAudio(true);
+  primeRemoteVideo();
   ui.photoBtn.classList.add("is-pressed");
   setTimeout(() => ui.photoBtn.classList.remove("is-pressed"), 160);
   startCall();
@@ -1025,14 +1028,128 @@ function onPhotoTap() {
 
 ui.photoBtn.addEventListener("click", onPhotoTap);
 
+// ---------------------------------------------------------------------------
+// V1.26: Wiedergabe des Gegenübers auf neuerem iPadOS.
+// Safari/iPadOS 27 startet ein <video> mit entferntem WebRTC-Stream nicht mehr
+// von selbst, wenn der Tipp schon vorbei ist (WebKit-Bug 328988): play() wird
+// abgelehnt, das Bild bleibt schwarz und es ist nichts zu hören. Deshalb:
+//  - alle entfernten Spuren in EINEM Stream sammeln,
+//  - das <video> beim Tippen (Anrufen/Annehmen) vorbereiten,
+//  - klappt die Wiedergabe mit Ton nicht, das Video stumm abspielen (Bild
+//    sichtbar) und den Ton über den entsperrten AudioContext ausgeben,
+//  - Wiedergabe mit Ton erneut versuchen bei „connected“, wenn eine Spur
+//    „unmute“ meldet, und bei jedem Tippen während des Anrufs; klappt sie,
+//    den AudioContext-Ersatz wieder trennen (kein doppelter Ton).
+let remotePlaySeq = 0;
+
+function primeRemoteVideo() {
+  const v = ui.remoteVideo;
+  if (!v) return;
+  try {
+    v.setAttribute("playsinline", "");
+    v.setAttribute("webkit-playsinline", "");
+    if (!v.srcObject) {
+      // Ohne Quelle: play() im Tipp „segnet“ das Element, soweit iOS das zulässt.
+      const p = v.play();
+      if (p && p.then) p.then(() => { if (!v.srcObject) v.pause(); }).catch(() => {});
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
+async function tryPlayRemote() {
+  const v = ui.remoteVideo;
+  if (!v || !v.srcObject || !state.inCall) return false;
+  const seq = ++remotePlaySeq;
+  try {
+    v.muted = false;
+    const p = v.play();
+    if (p && p.then) await p;
+    if (seq !== remotePlaySeq) return !v.paused && !v.muted;
+    if (!v.paused) {
+      stopRemoteAudioFallback();
+      return true;
+    }
+  } catch {
+    /* blocked: fall back below */
+  }
+  if (seq !== remotePlaySeq || !state.inCall || ui.remoteVideo.srcObject !== v.srcObject) return false;
+  // Stumm darf das Video fast immer starten → wenigstens das Bild zeigen.
+  try {
+    v.muted = true;
+    const p = v.play();
+    if (p && p.then) await p;
+  } catch {
+    /* ignore */
+  }
+  if (seq !== remotePlaySeq || !state.inCall) return false;
+  if (!v.paused && !v.muted) {
+    stopRemoteAudioFallback();
+    return true;
+  }
+  if (state.remoteStream) startRemoteAudioFallback(state.remoteStream);
+  return false;
+}
+
+function addRemoteTrack(stream, track) {
+  if (!state.remoteStream) state.remoteStream = new MediaStream();
+  const remote = state.remoteStream;
+  const tracks = track ? [track] : stream ? stream.getTracks() : [];
+  for (const t of tracks) {
+    if (!remote.getTracks().includes(t)) remote.addTrack(t);
+    try {
+      t.addEventListener("unmute", () => { if (state.inCall) tryPlayRemote(); });
+    } catch {
+      /* ignore */
+    }
+  }
+  if (ui.remoteVideo.srcObject !== remote) ui.remoteVideo.srcObject = remote;
+  tryPlayRemote();
+}
+
+function resetRemotePlayback() {
+  remotePlaySeq++;
+  stopRemoteAudioFallback();
+  state.remoteStream = null;
+  ui.remoteVideo.srcObject = null;
+  ui.remoteVideo.muted = false;
+}
+
+// Kurzes Neuladen von /api/config vor jedem Anruf, damit eine lange offene
+// (angehaltene) App die aktuellen TURN-Server bekommt. Bei Fehler/Zeitlimit
+// bleibt die bisherige Konfiguration.
+async function refreshCallConfig(timeoutMs = 2000) {
+  if (!state.code || !state.config) return;
+  let timer = null;
+  try {
+    const cfg = await Promise.race([
+      loadConfig(state.code),
+      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("timeout")), timeoutMs); }),
+    ]);
+    if (cfg && cfg.ok && Array.isArray(cfg.iceServers) && cfg.iceServers.length && state.config) {
+      state.config = { ...state.config, iceServers: cfg.iceServers };
+    }
+  } catch {
+    /* keep existing config */
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+document.addEventListener("pointerdown", () => {
+  if (state.inCall && ui.remoteVideo.srcObject && (ui.remoteVideo.paused || ui.remoteVideo.muted)) tryPlayRemote();
+}, { capture: true, passive: true });
+
 function peerHandlers() {
   return {
     onIce: (candidate) =>
       state.signaling.send({ type: "ice", toDevice: state.peerDevice || undefined, fromDevice: getDeviceId(), candidate }),
-    onTrack: (stream) => {
-      state.remoteStream = stream;
-      ui.remoteVideo.srcObject = stream;
-      ui.remoteVideo.play().catch(() => {});
+    onTrack: (stream, track) => {
+      addRemoteTrack(stream, track);
+    },
+    onIceConnected: () => {
+      if (ui.remoteVideo.srcObject) tryPlayRemote();
     },
     onState: (s) => {
       if (s === "connected") {
@@ -1041,6 +1158,7 @@ function peerHandlers() {
         ui.screens.call.classList.add("is-connected");
         ui.callStatus.textContent = "";
         if (state.pc) applySendCaps(state.pc, 1);
+        if (ui.remoteVideo.srcObject) tryPlayRemote();
       } else if (s === "failed" || s === "disconnected") {
         ui.screens.call.classList.remove("is-connected");
         ui.callStatus.textContent = "Verbindung unterbrochen …";
@@ -1084,6 +1202,8 @@ async function startCall() {
   }, OUTGOING_RING_MS);
   const callId = state.callId;
   try {
+    await refreshCallConfig();
+    if (state.callId !== callId || !state.inCall) return;
     const stream = await getLocalStream();
     if (state.callId !== callId) {
       stopStream(stream);
@@ -1204,6 +1324,7 @@ async function acceptIncoming() {
   if (!p) return;
   stopRingtone();
   unlockAudio(true);
+  primeRemoteVideo();
   ui.screens.incoming.classList.remove("is-waiting-audio");
   state.pending = null;
   state.inCall = true;
@@ -1216,6 +1337,8 @@ async function acceptIncoming() {
   showScreen("call");
   const callId = p.callId;
   try {
+    await refreshCallConfig();
+    if (state.callId !== callId || !state.inCall) return;
     const stream = await getLocalStream();
     if (state.callId !== callId || !state.inCall) return stopStream(stream);
     state.localStream = stream;
@@ -1304,9 +1427,8 @@ function hangup(remote) {
   state.pc = null;
   stopStream(state.localStream);
   state.localStream = null;
-  state.remoteStream = null;
   ui.localVideo.srcObject = null;
-  ui.remoteVideo.srcObject = null;
+  resetRemotePlayback();
   ui.screens.call.classList.remove("is-connected");
   ui.callStatus.textContent = "";
   state.inCall = false;

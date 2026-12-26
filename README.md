@@ -1,4 +1,4 @@
-# Ava/Romyfon V1.25
+# Ava/Romyfon V1.26
 
 Eine App für Avas und Romys iPad. Beim ersten Start in Safari: Anleitung zum Home-Bildschirm, dann Kamera und Mikrofon
 erlauben, dann den Geführten Zugriff einrichten, danach den Familien-Code eingeben und „Wer bist du?“ – Ava oder Romy antippen.
