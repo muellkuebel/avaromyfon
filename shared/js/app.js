@@ -1,4 +1,4 @@
-// Ava/Romyfon V1.26 – eine App für beide iPads. Wer man ist (ava/romy),
+// Ava/Romyfon V1.27 – eine App für beide iPads. Wer man ist (ava/romy),
 // wird beim Einrichten gewählt („Wer bist du?“) und gespeichert (config.js).
 //
 // Bedienung (Kleinkind, ~2 Jahre): Übersicht mit Telefon, Malen und Zuordnen.
@@ -1138,6 +1138,12 @@ async function refreshCallConfig(timeoutMs = 2000) {
 }
 
 document.addEventListener("pointerdown", () => {
+  if (state.inCall && ui.remoteVideo.srcObject && (ui.remoteVideo.paused || ui.remoteVideo.muted)) tryPlayRemote();
+}, { capture: true, passive: true });
+// V1.27: Knöpfe lösen schon beim Aufsetzen des Fingers aus (early-tap.js).
+// Bei Touch gilt erst das Loslassen als Nutzer-Geste für die Wiedergabe,
+// deshalb Bild/Ton des Gegenübers beim Loslassen erneut versuchen.
+document.addEventListener("pointerup", () => {
   if (state.inCall && ui.remoteVideo.srcObject && (ui.remoteVideo.paused || ui.remoteVideo.muted)) tryPlayRemote();
 }, { capture: true, passive: true });
 

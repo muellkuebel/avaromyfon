@@ -1,6 +1,6 @@
-// Ava/Romyfon V1.26 Service Worker – generiert von scripts/build.mjs
-const VERSION = "V1.26";
-const CACHE = "avaromyfon-v1.26";
+// Ava/Romyfon V1.27 Service Worker – generiert von scripts/build.mjs
+const VERSION = "V1.27";
+const CACHE = "avaromyfon-v1.27";
 const MEDIA_PREFIX = "avaromyfon-media-";
 const SHELL = [
   "./",
@@ -13,6 +13,7 @@ const SHELL = [
   "./icons/favicon-32.png",
   "./shared/styles.css",
   "./shared/js/app.js",
+  "./shared/js/early-tap.js",
   "./shared/js/api.js",
   "./shared/js/config.js",
   "./shared/js/signaling.js",
